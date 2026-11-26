@@ -47,7 +47,10 @@ The encoding type of `Cell/boundary`. The value is a media type as used for `Loc
 
 ==== cells materialization boundary
 
-The Polygon or MultiPolygon advertised on the landing page as `cellsMaterializationBoundary`. It defines the area within which the implementation materializes `Cell` entities. It is used to prevent flooding of the database with too many cells. A simple polygon or a multi-polygon with holes is permitted. add:[A zone is within the cells materialization boundary when its centroid lies within that Polygon or MultiPolygon.]
+del:[The Polygon or MultiPolygon advertised on the landing page as `cellsMaterializationBoundary`. It defines the area within which the implementation materializes `Cell` entities. It is used to prevent flooding of the database with too many cells.] 
+add:[The Polygon or MultiPolygon defining the area within which the implementation materializes Cell entities.] A simple polygon or a multi-polygon with holes is permitted. add:[A zone is within the cells materialization boundary when its centroid lies within that Polygon or MultiPolygon.]
+
+NOTE: add:[It is used to prevent flooding of the database with too many cells.]
 
 ==== parent cell
 
