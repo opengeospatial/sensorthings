@@ -51,17 +51,17 @@ The `conformance` array of `serverSettings` includes the Conformance Class URIs 
 [%metadata]
 identifier:: {identifier}/req/aggregation/intervals
 
-The implementation SHALL be configured with a non-empty set of aggregate intervals. Each interval SHALL be identified by an ISO 8601 duration (for example `PT1M`, `PT1H`, `P1D`, `P1M`, `P1Y`).
+The implementation SHALL be configured with a non-empty set of aggregate intervals. Each interval SHALL be identified by an ISO 8601 duration (for example `PT1M`, `PT5M`, `PT1H`, `P1D`, `P1M`, `P1Y`).
 
-Intervals SHALL be aligned to UTC:
+del:[Intervals SHALL be aligned to UTC:]
 
-* An interval whose duration is shorter than one day SHALL divide one day without remainder. Its instances start at 00:00:00Z plus an integer multiple of that duration.
-* An instance of `P1D` starts at 00:00:00Z of a day.
-* An instance of `P1M` starts at 00:00:00Z on the first day of a calendar month.
-* An instance of `P1Y` starts at 00:00:00Z on 1 January.
-* Other durations of one day or longer SHALL NOT be used.
+del:[* An interval whose duration is shorter than one day SHALL divide one day without remainder. Its instances start at 00:00:00Z plus an integer multiple of that duration.]
+del:[* An instance of `P1D` starts at 00:00:00Z of a day.]
+del:[* An instance of `P1M` starts at 00:00:00Z on the first day of a calendar month.]
+del:[* An instance of `P1Y` starts at 00:00:00Z on 1 January.]
+del:[* Other durations of one day or longer SHALL NOT be used.]
 
-Each instance of an interval is the half-open period from its start, inclusive, to the start of the next instance, exclusive. A raw observation belongs to the instance that contains its `phenomenonTime`. If `phenomenonTime` is a period, the start of that period is used.
+Each instance of an interval is the half-open period from its start, inclusive, to the start of the next instance, exclusive. A raw observation belongs to del:[the instance] add:[all aggregate instances] that contain del:[s] its `phenomenonTime`. If `phenomenonTime` is a period, del:[the start of that period is used.] add:[the raw observation belongs to all aggregate instances that overlap with it's `phenomenonTime`.]
 
 The implementation SHALL be configured with the zone levels at which each interval applies. An interval MAY apply to one or more zone levels. A zone level MAY have one, or many temporal intervals.
 
