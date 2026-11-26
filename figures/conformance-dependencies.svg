@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1025" width="170mm" height="140.5mm" font-family="Helvetica, Arial, sans-serif">
+  <g transform="translate(0,-50)">
+  <title>Conformance classes, requirements classes and their dependencies</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333333"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="1075" fill="#FFFFFF"/>
+
+
+  <!-- ================= Conformance class containers ================= -->
+
+  <!-- Core (mandatory) -->
+  <rect fill="#EAF1FB" stroke="#2B4C7E" stroke-width="1.5" x="20" y="60" width="560" height="318" rx="8"/>
+  <text font-size="10px" font-weight="bold" letter-spacing="0.8px" fill="#2B4C7E" x="36" y="80">CONFORMANCE CLASS · MANDATORY</text>
+  <text font-size="16px" font-weight="bold" fill="#1A1A1A" x="36" y="100">Core</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="36" y="116">conf/core</text>
+  <text font-size="10.5px" fill="#A15C00" x="36" y="132">inherits 18-088 /req/datamodel</text>
+
+  <!-- STAplus (optional) -->
+  <rect fill="#F5F5F5" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4" x="620" y="60" width="280" height="318" rx="8"/>
+  <text font-size="10px" font-weight="bold" letter-spacing="0.8px" fill="#555555" x="636" y="80">CONFORMANCE CLASS · OPTIONAL</text>
+  <text font-size="16px" font-weight="bold" fill="#1A1A1A" x="636" y="100">STAplus</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="636" y="116">conf/staplus</text>
+  <text font-size="10.5px" fill="#A15C00" x="636" y="132">inherits 22-022r2 /conf/core</text>
+
+  <!-- EntityLinking (optional) -->
+  <rect fill="#F5F5F5" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4" x="940" y="60" width="280" height="318" rx="8"/>
+  <text font-size="10px" font-weight="bold" letter-spacing="0.8px" fill="#555555" x="956" y="80">CONFORMANCE CLASS · OPTIONAL</text>
+  <text font-size="16px" font-weight="bold" fill="#1A1A1A" x="956" y="100">EntityLinking</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="956" y="116">conf/entity-linking</text>
+  <text font-size="10.5px" fill="#A15C00" x="956" y="132">inherits 18-088 /req/datamodel</text>
+
+  <!-- Cell (mandatory) -->
+  <rect fill="#EAF1FB" stroke="#2B4C7E" stroke-width="1.5" x="20" y="450" width="280" height="240" rx="8"/>
+  <text font-size="10px" font-weight="bold" letter-spacing="0.8px" fill="#2B4C7E" x="36" y="470">CONFORMANCE CLASS · MANDATORY</text>
+  <text font-size="16px" font-weight="bold" fill="#1A1A1A" x="36" y="490">Cell</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="36" y="506">conf/cell</text>
+  <text font-size="10.5px" fill="#333333" x="36" y="522">inherits conf/core</text>
+
+  <!-- ObservedProperties (optional) -->
+  <rect fill="#F5F5F5" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4" x="940" y="450" width="280" height="240" rx="8"/>
+  <text font-size="10px" font-weight="bold" letter-spacing="0.8px" fill="#555555" x="956" y="470">CONFORMANCE CLASS · OPTIONAL</text>
+  <text font-size="16px" font-weight="bold" fill="#1A1A1A" x="956" y="490">ObservedProperties</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="956" y="506">conf/observed-properties</text>
+  <text font-size="10.5px" fill="#333333" x="956" y="522">inherits conf/entity-linking,</text>
+  <text font-size="10.5px" fill="#A15C00" x="956" y="537">18-088 /req/datamodel/observed-property</text>
+
+  <!-- Aggregation (optional) -->
+  <rect fill="#F5F5F5" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4" x="500" y="760" width="320" height="210" rx="8"/>
+  <text font-size="10px" font-weight="bold" letter-spacing="0.8px" fill="#555555" x="516" y="780">CONFORMANCE CLASS · OPTIONAL</text>
+  <text font-size="16px" font-weight="bold" fill="#1A1A1A" x="516" y="800">Aggregation</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="516" y="816">conf/aggregation</text>
+  <text font-size="10.5px" fill="#333333" x="516" y="832">inherits conf/core, conf/observed-properties,</text>
+  <text font-size="10.5px" fill="#333333" x="516" y="847">conf/entity-linking</text>
+
+  <!-- ================= Requirements class dependencies ================= -->
+  <path fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)" d="M440,272 V238"/>                       <!-- Cell -> Entity Control Information -->
+  <path fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)" d="M270,315 H318"/>                       <!-- Cell relations -> Cell -->
+  <path fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)" d="M280,613 H380 V360"/>                  <!-- Cell CRUD -> Cell -->
+  <path fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)" d="M520,908 H460 V360"/>                  <!-- Aggregation -> Cell -->
+  <path fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)" d="M800,885 H920 V193 H958"/>             <!-- Aggregation -> EntityLinking -->
+  <path fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)" d="M800,930 H1080 V643"/>                 <!-- Aggregation -> ObservedProperties -->
+  <path fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)" d="M1195,555 V238"/>                      <!-- ObservedProperties -> EntityLinking -->
+
+  <!-- ================= Requirements classes ================= -->
+
+  <!-- Core -->
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="40" y="150" width="230" height="86" rx="4"/>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="52" y="172">System</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="52" y="190">req-class/system</text>
+  <text font-size="10.5px" fill="#A15C00" x="52" y="208">inherits 18-088 /req/resource-path</text>
+
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="320" y="150" width="240" height="86" rx="4"/>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="332" y="172">Entity Control Information</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="332" y="190">req-class/entity-control-information</text>
+  <text font-size="10.5px" fill="#A15C00" x="332" y="208">inherits 18-088 /req/datamodel/</text>
+  <text font-size="10.5px" fill="#A15C00" x="332" y="222">entity-control-information</text>
+
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="40" y="272" width="230" height="86" rx="4"/>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="52" y="294">Datastream and</text>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="52" y="310">MultiDatastream relations</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="52" y="328">req-class/cell-relations</text>
+
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="320" y="272" width="240" height="86" rx="4"/>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="332" y="294">Cell</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="332" y="312">req-class/cell</text>
+
+  <!-- STAplus -->
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="640" y="150" width="240" height="86" rx="4"/>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="652" y="172">STAplus</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="652" y="190">req-class/staplus</text>
+  <text font-size="10.5px" fill="#A15C00" x="652" y="208">inherits 22-022r2 /conf/core</text>
+
+  <!-- EntityLinking -->
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="960" y="150" width="240" height="86" rx="4"/>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="972" y="172">EntityLinking</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="972" y="190">req-class/entity-linking</text>
+  <text font-size="10.5px" fill="#A15C00" x="972" y="208">inherits 18-088 /req/datamodel</text>
+
+  <!-- Cell CRUD -->
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="40" y="555" width="240" height="116" rx="4"/>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="52" y="577">Cell CRUD</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="52" y="595">req-class/cell-crud</text>
+  <text font-size="10.5px" fill="#A15C00" x="52" y="613">inherits 18-088 /req/resource-path,</text>
+  <text font-size="10.5px" fill="#A15C00" x="52" y="627">/req/request-data,</text>
+  <text font-size="10.5px" fill="#A15C00" x="52" y="641">/req/create-update-delete/</text>
+  <text font-size="10.5px" fill="#A15C00" x="52" y="655">link-to-existing-entities</text>
+
+  <!-- ObservedProperties -->
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="960" y="555" width="240" height="86" rx="4"/>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="972" y="577">ObservedProperties</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="972" y="595">req-class/observed-properties</text>
+  <text font-size="10.5px" fill="#A15C00" x="972" y="613">inherits 18-088 /req/datamodel/</text>
+  <text font-size="10.5px" fill="#A15C00" x="972" y="627">observed-property</text>
+
+  <!-- Aggregation -->
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="520" y="865" width="280" height="86" rx="4"/>
+  <text font-size="13px" font-weight="bold" fill="#1A1A1A" x="532" y="887">Aggregation</text>
+  <text font-family="Menlo, Consolas, monospace" font-size="10px" fill="#444444" x="532" y="905">req-class/aggregation</text>
+
+  <!-- ================= Legend ================= -->
+  <line x1="20" y1="990" x2="1220" y2="990" stroke="#CCCCCC" stroke-width="1"/>
+
+  <rect fill="#FFFFFF" stroke="#333333" stroke-width="1.2" x="20" y="1002" width="36" height="20" rx="3"/>
+  <text font-size="11px" fill="#333333" x="64" y="1016">requirements class, tested by the conformance class that contains it</text>
+
+  <path fill="none" stroke="#333333" stroke-width="1.4" marker-end="url(#arrow)" d="M20,1048 H54"/>
+  <text font-size="11px" fill="#333333" x="64" y="1052">requirements class inherits (depends on) the requirements class the arrow points to</text>
+
+  <rect fill="#EAF1FB" stroke="#2B4C7E" stroke-width="1.5" x="620" y="1002" width="36" height="20" rx="3"/>
+  <text font-size="11px" fill="#333333" x="664" y="1016">mandatory conformance class</text>
+  <rect fill="#F5F5F5" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4" x="860" y="1002" width="36" height="20" rx="3"/>
+  <text font-size="11px" fill="#333333" x="904" y="1016">optional conformance class</text>
+
+  <text font-size="10.5px" fill="#A15C00" x="620" y="1052">orange text:</text>
+  <text font-size="11px" fill="#333333" x="686" y="1052">dependency on 18-088 (SensorThings API 1.1) or 22-022r2 (STAplus 1.0.1)</text>
+  </g>
+</svg>
