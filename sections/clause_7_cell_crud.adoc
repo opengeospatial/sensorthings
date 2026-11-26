@@ -1,26 +1,26 @@
 [[dggs-cell-crud]]
-== del:[DGGS Cell CRUD Requirements]add:[Cell CRUD Requirements]
+== Cell CRUD Requirements
 
 === Overview
 
 This clause defines the Read of `Cell` via HTTP GET and the restrictions on Create, Update, and Delete of a `Cell`.
 
-A Discrete Global Grid System is useful only if every `Cell` with a given identifier is the same zone of the same system at the same level. del:[Create, Update, and Delete of a `Cell` are therefore limited to the implementation itself and to an administrator.]
+A hierarchical grid system is useful only if every `Cell` with a given identifier is the same zone of the same system at the same level.
 
-add:[A client cannot create a `Cell`. A client cannot update a `Cell`, and a client cannot delete a `Cell`. The implementation instantiates a `Cell` when a reference names a `Cell` that does not yet exist.]
+A client cannot create a `Cell`. A client cannot update a `Cell`, and a client cannot delete a `Cell`. The implementation instantiates a `Cell` when a reference names a `Cell` that does not yet exist.
 
-del:[A client does not create a `Cell` by posting a `Cell` representation to the `Cell` entity type. A client does not create a `Cell` inline in the body of an `Observation`, a `Datastream`, or a `MultiDatastream`. A client creates a `Cell` by reference only, using the link-to-existing-entities pattern of <<OGC18-088>>:] add:[A client can always assume that a `Cell` exists. A client therefore always uses a reference to a `Cell`, using the link-to-existing-entities pattern of <<OGC18-088>>. A client does not post a `Cell` representation to the `Cell` entity type, and a client does not send an inline `Cell` representation in the body of a `Datastream` or a `MultiDatastream`:]
+A client may refer to any valid zone of the deployed grid whose zone level is within the advertised range and whose centroid is within the advertised cells materialization boundary. A client therefore always uses a reference to a `Cell`, using the link-to-existing-entities pattern of <<OGC18-088>>. A `Cell` can be read only after it has been materialized. A client does not post a `Cell` representation to the `Cell` entity type, and a client does not send an inline `Cell` representation in the body of a `Datastream` or a `MultiDatastream`:
 
 [source,json]
 ----
-"Cell": { "@iot.id": "309f09" }
+"Cell": { "@iot.id": "891f8d7a4d3ffff" }
 ----
 
-del:[If the referenced `Cell` does not exist, the implementation creates it from a template: `zoneId` is identical to `@iot.id`, and the remaining properties are filled from the advertised grid system. The implementation also creates every parent `Cell` down to the advertised `coarsestZoneLevel`.] add:[If the referenced `Cell` does not exist, the implementation instantiates that `Cell` from a template: `zoneId` is identical to `@iot.id`, and the remaining properties are filled from the advertised grid system. The implementation does not instantiate a parent `Cell`.]
+If the referenced `Cell` does not exist, the implementation instantiates that `Cell` from a template: `zoneId` is identical to `@iot.id`, and the remaining properties are filled from the advertised hierarchical grid system. The implementation does not instantiate a parent `Cell`.
 
-An instantiated `Cell` is spatially within the advertised del:[cell-create boundary] add:[cells boundary]. add:[The cells boundary is the area within which the implementation materializes cells, as specified in <<cells-boundary>>.]
+An instantiated `Cell` is spatially within the advertised cells materialization boundary. The cells materialization boundary is the area within which the implementation materializes cells, as specified in <<cells-materialization-boundary>>. A reference to a malformed identifier, to a zone level outside the advertised range, or to a zone whose centroid is outside the cells materialization boundary is rejected.
 
-NOTE: del:[The Requirements Classes in this section are] add:[The Requirements Class in this section is] part of the Conformance Class <<conformance_class_cell,Cell>>.
+NOTE: The Requirements Class in this section is part of the Conformance Class <<conformance_class_cell,Cell>>.
 
 [[cell-crud]]
 === Requirements Class *Cell CRUD*
@@ -37,20 +37,18 @@ inherit:: {identifier}/req-class/cell
 inherit:: {identifier-sta}/req/resource-path
 inherit:: {identifier-sta}/req/request-data
 inherit:: {identifier-sta}/req/create-update-delete/link-to-existing-entities
-requirement:: {identifier}/req/read/entity
-requirement:: {identifier}/req/cell-cud/actor
-requirement:: {identifier}/req/cell-cud/direct-create
-requirement:: {identifier}/req/cell-cud/inline-create
-requirement:: {identifier}/req/cell-cud/create-by-reference
-requirement:: {identifier}/req/cell-cud/parent-materialization
-requirement:: {identifier}/req/cell-cud/update
-requirement:: {identifier}/req/cell-cud/delete
+requirement:: {identifier}/req/cell-crud/read
+requirement:: {identifier}/req/cell-crud/methods
+requirement:: {identifier}/req/cell-crud/inline-create
+requirement:: {identifier}/req/cell-crud/create-by-reference
+requirement:: {identifier}/req/cell-crud/zone-validation
+requirement:: {identifier}/req/cell-crud/relink
 ====
 
 [requirement]
 ====
 [%metadata]
-identifier:: {identifier}/req/read/entity
+identifier:: {identifier}/req/cell-crud/read
 
 To read a `Cell` entity or the `Cell` entity type, the client SHALL send an HTTP GET request to that entity or the URL of the `Cell` entity type as defined in <<OGC18-088>>. The URL of the `Cell` entity type SHALL use the entity-set name `Cells`. The landing page `value` array specified in <<OGC18-088>> §9.2.1 SHALL include an element for the `Cells` entity set.
 
@@ -58,82 +56,65 @@ If the target URL for the `Cell` entity type is a navigationLink, the entity is 
 
 Upon successful completion, the response SHALL contain the representation of the entity or entities.
 
-NOTE: A read of a del:[non-existing] add:[non-materialized] `Cell` SHALL return HTTP 404, compliant with <<OGC18-088>>.
+NOTE: A read of a non-materialized `Cell` SHALL return HTTP 404, compliant with <<OGC18-088>>.
 ====
 
 [requirement]
 ====
 [%metadata]
-identifier:: {identifier}/req/cell-cud/actor
+identifier:: {identifier}/req/cell-crud/methods
 
-del:[Create, Update, and Delete of a `Cell` by posting, putting, patching, or deleting the `Cell` entity type SHALL be performed only by the implementation itself or by an administrator. A request from any other client that would create, update, or delete a `Cell` in that way SHALL be rejected. The HTTP status code SHALL be 403 Forbidden.]
+An HTTP POST, PUT, PATCH, or DELETE request to the `Cell` entity type or to a `Cell` entity SHALL be rejected with HTTP 405 Method Not Allowed. The response SHALL include an `Allow` header whose value is `GET`.
 
-add:[An HTTP POST, PUT, PATCH, or DELETE request to the `Cell` entity type or to a `Cell` entity SHALL be rejected with HTTP 403 Forbidden.]
-
-del:[Creation of a `Cell` by reference, as specified in `{identifier}/req/cell-cud/create-by-reference`, SHALL be allowed, except where that requirement rejects the request. That creation is performed by the implementation from the template.]
+A client therefore cannot create a `Cell` by posting to the `Cell` entity type, cannot update a `Cell`, and cannot delete a `Cell`. The implementation deletes a `Cell` only as an orphan, as specified in `{identifier}/req/cell/remove-orphan-cells`.
 ====
 
 [requirement]
 ====
 [%metadata]
-identifier:: {identifier}/req/cell-cud/direct-create
+identifier:: {identifier}/req/cell-crud/inline-create
 
-del:[An HTTP POST request to the `Cell` entity type from a client that is not an administrator SHALL be rejected with HTTP 403 Forbidden.] add:[An HTTP POST request to the `Cell` entity type SHALL be rejected with HTTP 403 Forbidden.]
+A request that creates or updates a `Datastream` or a `MultiDatastream` including an inline `Cell` representation SHALL be rejected. An inline `Cell` representation is a nested object that sets any property other than `@iot.id`, or that sets any navigation property. Such a request SHALL be rejected with HTTP 400 Bad Request.
 ====
 
 [requirement]
 ====
 [%metadata]
-identifier:: {identifier}/req/cell-cud/inline-create
+identifier:: {identifier}/req/cell-crud/create-by-reference
 
-A request that creates or updates del:[an `Observation`, a `Datastream`, or a `MultiDatastream`] add:[a `Datastream` or a `MultiDatastream`] del:[SHALL NOT include] add:[including] an inline `Cell` representation add:[SHALL NOT get accepted]. An inline `Cell` representation is a nested object that sets any property other than `@iot.id`, or that sets any navigation property. Such a request SHALL be rejected with HTTP del:[403 Forbidden] add:[400 Bad Request].
-====
-
-[requirement]
-====
-[%metadata]
-identifier:: {identifier}/req/cell-cud/create-by-reference
-
-A request that creates or updates del:[an `Observation`, a `Datastream`, or a `MultiDatastream`] add:[a `Datastream` or a `MultiDatastream`] SHALL del:[be allowed to create a `Cell` by reference only] add:[refer to a `Cell` by reference only]. 
+A request that creates or updates a `Datastream` or a `MultiDatastream` SHALL refer to a `Cell` by reference only.
 
 If a `Cell` with that `@iot.id` already exists, the implementation SHALL link to that `Cell`.
 
-If a `Cell` with that `@iot.id` does not exist, the implementation SHALL del:[create] add:[materialize] the `Cell` del:[from a template.] add:[.] The del:[created] add:[materialized] `Cell` SHALL del:[have:] add:[be compliant with <<{identifier}/req/cell/properties>>]
+If a `Cell` with that `@iot.id` does not exist, the implementation SHALL materialize the `Cell`, provided that the reference passes the validation specified in <<zone-validation>>. The materialized `Cell` SHALL be compliant with <<{identifier}/req/cell/properties>>.
 
-del:[* `@iot.id` equal to the referenced JSON string;]
-del:[* `zoneId` identical to `@iot.id`;]
-del:[* `system` equal to the advertised `gridSystem`;]
-del:[* `zoneLevel` equal to the resolution of that identifier in the deployed grid system, if the implementation stores `zoneLevel`;]
-del:[* `boundary` and `encodingType` filled by the implementation from the advertised grid system, if the implementation stores the zone geometry;]
-del:[* any other properties filled by the implementation from the advertised grid system.]
+The implementation SHALL materialize only the referenced `Cell`. It SHALL NOT materialize a parent `Cell` because of that reference. Parent cells are materialized only as specified in <<aggregation-traversal>>.
 
-The del:[created] add:[materialized] `Cell` SHALL be spatially within the del:[cell-create boundary] add:[cells boundary] advertised as specified in <<cells-boundary>>. A request that would del:[create] add:[materialize] a `Cell` that is not within that boundary SHALL be rejected with HTTP 403 Forbidden and SHALL not del:[create] add:[materialize] the `Cell`. add:[The cells boundary is the area within which the implementation materializes cells.]
+The HTTP response of the creating request SHALL be as specified for entity creation in <<OGC18-088>>, except where this requirement or <<zone-validation>> rejects the request.
+====
 
-The HTTP response of the creating request SHALL be as specified for entity creation in <<OGC18-088>>, except where this requirement rejects the request.
+[[zone-validation]]
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/cell-crud/zone-validation
+
+Before it materializes a `Cell` by reference, the implementation SHALL validate the referenced `@iot.id`. The request SHALL be rejected with HTTP 400 Bad Request, and the `Cell` SHALL NOT be materialized, if:
+
+* the `@iot.id` is not a valid zone identifier of the advertised `gridSystem`;
+* the `@iot.id` is not in the canonical form specified in <<cell-id-type>>;
+* the zone level of the referenced zone is smaller than the advertised `coarsestZoneLevel` or larger than the advertised `finestZoneLevel`; or
+* the centroid of the referenced zone is not within the advertised cells materialization boundary, as specified in <<cells-materialization-boundary>>.
 ====
 
 [requirement]
 ====
 [%metadata]
-identifier:: {identifier}/req/cell-cud/parent-materialization
+identifier:: {identifier}/req/cell-crud/relink
 
-del:[When the implementation creates a `Cell` as specified in `{identifier}/req/cell-cud/create-by-reference`, the implementation SHALL also create every missing parent `Cell` from the next coarser zone level down to the advertised `coarsestZoneLevel`. Each created parent SHALL be linked through the `Parent` association. A `Cell` whose `zoneLevel` is less than or equal to `coarsestZoneLevel` SHALL have no `Parent`.] add:[When the implementation materializes a `Cell` as specified in `{identifier}/req/cell-cud/create-by-reference`, the implementation SHALL instantiate only that `Cell`. The implementation SHALL NOT instantiate a parent `Cell` as specified in <<materialize-parents>>.]
-====
+A request that changes or removes the `Cell` of a `Datastream` or a `MultiDatastream` that has at least one `Observation` SHALL be rejected with HTTP 400 Bad Request.
 
-[requirement]
-====
-[%metadata]
-identifier:: {identifier}/req/cell-cud/update
-
-del:[An HTTP PUT or PATCH request to a `Cell` entity from a client that is not an administrator SHALL be rejected with HTTP 403 Forbidden.] add:[An HTTP PUT or PATCH request to a `Cell` entity SHALL be rejected with HTTP 403 Forbidden. A `Cell` cannot be updated.]
-====
-
-[requirement]
-====
-[%metadata]
-identifier:: {identifier}/req/cell-cud/delete
-
-del:[An HTTP DELETE request to a `Cell` entity from a client that is not an administrator SHALL be rejected with HTTP 403 Forbidden. The `Cell` SHALL remain.] add:[An HTTP DELETE request to a `Cell` entity SHALL be rejected with HTTP 403 Forbidden. The `Cell` remains, except when the implementation deletes an orphan `Cell` as specified in `{identifier}/req/cell/remove-orphan-cells`.]
+NOTE: Changing the `Cell` of such a stream would move all of its past observations into another zone and would invalidate the aggregates calculated from them. A client creates a new stream for the other zone instead, as shown in <<annex-moving-sensor>>.
 ====
 
 .Example — forbidden direct create
@@ -151,7 +132,7 @@ Content-Type: application/json
 }
 ----
 
-Response: HTTP 403 Forbidden
+Response: HTTP 405 Method Not Allowed, with the header `Allow: GET`
 ====
 
 .Example — forbidden inline create
@@ -175,7 +156,7 @@ Response: HTTP 403 Forbidden
 }
 ----
 
-Response: HTTP del:[403 Forbidden] add:[400 Bad Request]
+Response: HTTP 400 Bad Request
 ====
 
 .Example — allowed create by reference
@@ -190,16 +171,16 @@ Response: HTTP del:[403 Forbidden] add:[400 Bad Request]
   "Thing": { "@iot.id": 1 },
   "Sensor": { "@iot.id": 1 },
   "ObservedProperty": { "@iot.id": 1100 },
-  "Cell": { "@iot.id": "309f09" }
+  "Cell": { "@iot.id": "891f8d7a4d3ffff" }
 }
 ----
 
-The implementation del:[creates the `Observation`] add:[accepts the `Datastream`] and instantiates `Cells('309f09')` from the template if it does not exist: `zoneId` is `"309f09"`. del:[The implementation also materializes every parent down to `coarsestZoneLevel`.] add:[The implementation does not instantiate a parent of `309f09.] A subsequent `GET /v1.1/Cells('309f09')` returns HTTP 200.
+The implementation accepts the `Datastream` and instantiates `Cells('891f8d7a4d3ffff')` from the template if it does not exist: `zoneId` is `"891f8d7a4d3ffff"`. The implementation does not instantiate a parent of `891f8d7a4d3ffff`. A subsequent `GET /v1.1/Cells('891f8d7a4d3ffff')` returns HTTP 200.
 ====
 
-.Example — `Cell` outside the advertised del:[cell-create boundary] add:[cells boundary]
+.Example — `Cell` outside the advertised cells materialization boundary
 ====
-A client creates del:[an `Observation`] add:[a `Datastream`] with `"Cell": { "@iot.id": "309f09" }` for a `Cell` that is not spatially within the advertised del:[cell-create boundary] add:[cells boundary].
+A client creates a `Datastream` with `"Cell": { "@iot.id": "891f8d7a4d3ffff" }` for a `Cell` whose centroid is not spatially within the advertised cells materialization boundary.
 
-Response: HTTP 403 Forbidden. The `Cell` is not materialized.
+Response: HTTP 400 Bad Request. The `Cell` is not materialized.
 ====

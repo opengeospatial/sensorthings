@@ -13,7 +13,7 @@ Provisions inherited from <<OGC18-088>> are denoted by the URI `{identifier-sta}
 
 === JSON encoding of relation names
 
-Association role names in the Clause 7 relation tables use STA PascalCase (`Cell`, del:[`Observations`, ]`Datastreams`, `MultiDatastreams`, `Parent`, `Children`) as used in the JSON encoding. UML association ends in <<OGC18-088>> and in the del:[DGGS] add:[Spatio-temporal Aggregations] 1.0 UML may use camelCase (`cell`, del:[`observations`, ]`datastreams`, `multiDatastreams`, `parent`, `children`).
+Association role names in the Clause 7 relation tables use STA PascalCase (`Cell`, `Datastreams`, `MultiDatastreams`, `Parent`, `Children`) as used in the JSON encoding. UML association ends in <<OGC18-088>> and in the add:[Multi Resolution] Spatio-temporal Aggregations 1.0 UML may use camelCase (`cell`, `datastreams`, `multiDatastreams`, `parent`, `children`).
 
 === Entity type URL
 

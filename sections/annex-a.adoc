@@ -1,12 +1,14 @@
 [appendix,obligation="normative"]
 == Conformance Class Abstract Test Suite
 
-This normative section defines the del:[DGGS] add:[Spatio-temporal Aggregations] 1.0 Conformance Class tests. These tests apply to the entity types and behaviours defined in this Standard. An implementation also passes the applicable Abstract Test Suite of <<OGC18-088>>.
+This normative section defines the add:[Multi Resolution] Spatio-temporal Aggregations 1.0 Conformance Class tests. These tests apply to the entity types and behaviours defined in this Standard. An implementation also passes the applicable Abstract Test Suite of <<OGC18-088>>.
 
 [NOTE]
-A del:[DGGS] add:[Spatio-temporal Aggregations] 1.0 compliant implementation must also be compliant with the SensorThings API Sensing data model as defined in <<OGC18-088>>. An implementation that claims the Aggregation Conformance Class must also be compliant with the del:[MultiDatastream] add:[Datastream and MultiDatastream] Requirements Classes of <<OGC18-088>>. An implementation that claims the ObservedProperties Conformance Class must also be compliant with the ObservedProperty Requirements Class of <<OGC18-088>> (`{identifier-sta}/req/datamodel/observed-property`).
+A add:[Multi Resolution] Spatio-temporal Aggregations 1.0 del:[compliant] add:[conformant] implementation del:[must] add:[shall] also del:[be compliant with] add:[conform to] the SensorThings API Sensing data model as defined in <<OGC18-088>>. An implementation that claims the Aggregation Conformance Class del:[must] add:[shall] also del:[be compliant with the Datastream and MultiDatastream Requirements Classes of <<OGC18-088>>] add:[conform to the ObservedProperties and EntityLinking Conformance Classes of this Standard and, if it advertises `aggregateStreamType` `MultiDatastream`, to the MultiDatastream Requirements Class of <<OGC18-088>>]. An implementation that claims the ObservedProperties Conformance Class del:[must] add:[shall] also del:[be compliant with] add:[conform to] the ObservedProperty Requirements Class of <<OGC18-088>> (`{identifier-sta}/req/datamodel/observed-property`)add:[ and to the EntityLinking Conformance Class of this Standard].
 
-=== DGGS *del:[Cell] add:[Core]* Conformance Class Tests
+add:[Preconditions. Before testing, the tester obtains from the provider of the implementation: the credentials of an administrator and of a client that is not an administrator; a zone identifier whose centroid is within the advertised cells materialization boundary and whose `Cell` is not yet materialized; a zone identifier whose centroid is outside that boundary; and, where one exists, a zone whose centroid is within the boundary and whose parent's centroid is not. Where a test reads an aggregate, the tester waits until the end of the interval instance plus the advertised `maxPublicationDelay`, and no longer.]
+
+=== del:[DGGS] *Core* Conformance Class Tests
 
 [conformance_test]
 ====
@@ -19,6 +21,25 @@ target:: {identifier}/req/common-control-information
 test-purpose:: To verify that the common control information is available as defined in the requirement.
 test-method-type:: Manually Inspect
 test-method:: Inspect the full JSON object of the `Cells` entity set (__i.e.__, without $select) to identify, if each entity has the common control information defined in Requirement Class <<common-control-information,Entity Control Information>> and the service sends appropriate responses as defined in this Standard.
+====
+
+[conformance_test]
+====
+[%metadata]
+identifier:: {identifier}/conf/core/zones
+target:: {identifier}/conf/core
+
+target:: {identifier}/req/cell/zones
+
+test-purpose:: add:[To verify that the deployed hierarchical grid system is publicly specified and that each `Cell` follows that specification.]
+test-method-type:: Manually Inspect
+test-method:: add:[Read `gridSystemDefinition` on the landing page and the specification it identifies:]
+
+part:: add:[Verify that the specification defines integer zone levels in which a larger number denotes a finer zone level, zones that partition the surface of the Earth at each zone level, a unique identifier with a canonical string representation for each zone, how the zone level and the parent zone are determined from the identifier, and the zone centroid and geometry of each zone.]
+
+part:: add:[For a sample of `Cell` entities, verify with that specification that `zoneId` is the canonical identifier of a zone, that `zoneLevel`, when present, is the zone level of that zone, and that `boundary`, when present, is the geometry of that zone.]
+
+part:: add:[For a `Cell` that has a `Parent`, verify with that specification that the `zoneId` of the `Parent` is the identifier of the parent zone of its zone.]
 ====
 
 [conformance_test]
@@ -43,15 +64,17 @@ part:: Inspect the full JSON object of the `Cells` entity set (__i.e.__, without
 
 part:: If a `Cell` has a `boundary` property, verify that `encodingType` is present and that the encoding of `boundary` follows the same rules as `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>.
 
-part:: Inspect the full JSON object of each `Cell` (__i.e.__, without using the $select query option) to identify, if each entity has the mandatory relations (__i.e.__, `@iot.navigationLink`) defined in Requirement Class <<cell,Cell>> (`Parent`, `Children`, del:[`Observations`, ]`Datastreams`, and `MultiDatastreams` if MultiDatastream is implemented).
+part:: Inspect the full JSON object of each `Cell` (__i.e.__, without using the $select query option) to identify, if each entity has the mandatory relations (__i.e.__, `@iot.navigationLink`) defined in Requirement Class <<cell,Cell>> (`Parent`, `Children`, `Datastreams`, and `MultiDatastreams` if MultiDatastream is implemented).
 
-part:: Inspect del:[an `Observation` entity and ]a `Datastream` entity and verify that the `Cell` navigation link is present.
+part:: Inspect a `Datastream` entity and verify that the `Cell` navigation link is present.
 
 part:: If the implementation conforms to the MultiDatastream Requirements Class of <<OGC18-088>>, inspect a `MultiDatastream` entity and verify that the `Cell` navigation link is present.
 
 part:: Verify that `Cell/system` is identical to the `gridSystem` advertised on the landing page.
 
-part:: If two or more `Datastreams` are linked to the same `Cell` and observe the same `ObservedProperty`, verify that they use the same `unitOfMeasurement`.
+part:: If two or more `Datastreams` are linked to the same `Cell` and observe the same `ObservedProperty`, verify that they use the same `unitOfMeasurement` add:[`definition`].
+
+part:: add:[Create a `Datastream` with the same `ObservedProperty` as an existing `Datastream` of a `Cell`, a `unitOfMeasurement` with a different `definition`, and a reference to that `Cell`. Verify that the service responds with HTTP 400 Bad Request and does not create the `Datastream`.]
 ====
 
 [conformance_test]
@@ -71,6 +94,8 @@ test-method:: Inspect `Cell` entities in the JSON encoding:
 part:: Verify that `@iot.id` is a JSON string, not a JSON number.
 
 part:: Verify that `zoneId` is identical to `@iot.id`.
+
+part:: add:[Verify that `zoneId` is in the canonical form of the advertised `gridSystem`; for H3 and Geohash, verify that it contains no upper-case letters.]
 ====
 
 [conformance_test]
@@ -87,7 +112,7 @@ test-method:: Inspect the landing page. Use a `Cell` that is linked to a `Datast
 
 part:: Verify that the JSON object in `serverSettings` with the name `{identifier}/conf/core` has a property `removeOrphanCells` whose value is a Boolean.
 
-part:: Delete or unlink every `Datastream` and every `MultiDatastream` linked to that `Cell`, so that no `Datastream` and no `MultiDatastream` remains linked to it.
+part:: Delete del:[or unlink] every `Datastream` and every `MultiDatastream` linked to that `Cell`, so that no `Datastream` and no `MultiDatastream` remains linked to it.
 
 part:: If `removeOrphanCells` is `true`, verify that a subsequent HTTP GET of the `Cell` returns HTTP 404.
 
@@ -105,12 +130,14 @@ target:: {identifier}/conf/core
 target:: {identifier}/req/grid-system
 
 
-test-purpose:: To verify that the implementation advertises the deployed grid system, the coarsest zone level, and the finest zone level as a JSON object on the landing page.
+test-purpose:: To verify that the implementation advertises the deployed add:[hierarchical] grid system, the coarsest zone level, and the finest zone level as a JSON object on the landing page.
 test-method:: Inspect the landing page (the root URI):
 
 part:: Find the JSON object in the `serverSettings` object with the name `{identifier}/conf/core`.
 
 part:: Verify that the object has a property `gridSystem` whose value is a non-empty CharacterString (for example `H3` or `GEOHASH`).
+
+part:: add:[Verify that the object has a property `gridSystemDefinition` whose value is a URI.]
 
 part:: Verify that the object has a property `coarsestZoneLevel` whose value is an Integer.
 
@@ -124,40 +151,23 @@ part:: Verify that the `conformance` array of `serverSettings` contains `{identi
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/core/cells-boundary
+identifier:: {identifier}/conf/core/cells-materialization-boundary
 target:: {identifier}/conf/core
 
-target:: {identifier}/req/cells-boundary
+target:: {identifier}/req/cells-materialization-boundary
 
 
 test-purpose:: To verify that the implementation advertises a Polygon or MultiPolygon that defines the area within which the implementation materializes cells.
 test-method:: Inspect the landing page (the root URI):
 
-part:: Find the member del:[`cellCreateBoundary`] add:[`cellsBoundary`] of the JSON object in the `serverSettings` object with the name `{identifier}/conf/core`.
+part:: Find the member `cellsMaterializationBoundary` of the JSON object in the `serverSettings` object with the name `{identifier}/conf/core`.
 
-part:: Verify that del:[`cellCreateBoundary`] add:[`cellsBoundary`] has a property `encodingType` whose value is a media type as used for `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>.
+part:: Verify that `cellsMaterializationBoundary` has a property `encodingType` whose value is del:[a media type as used for `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>] add:[`application/geo+json`].
 
-part:: Verify that del:[`cellCreateBoundary`] add:[`cellsBoundary`] has a property `boundary` whose value is a Polygon or a MultiPolygon, encoded as indicated by `encodingType`. A simple polygon or a multi-polygon with holes is permitted. The geometry defines the area within which the implementation materializes cells.
+part:: Verify that `cellsMaterializationBoundary` has a property `boundary` whose value is a Polygon or a MultiPolygon, encoded as del:[indicated by `encodingType`] add:[specified in IETF RFC 7946 with coordinates in CRS84]. A simple polygon or a multi-polygon with holes is permitted. The geometry defines the area within which the implementation materializes cells.
 ====
 
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/core/materialize-parents
-target:: {identifier}/conf/core
-
-target:: {identifier}/req/materialize-parents
-
-
-test-purpose:: To verify that the implementation del:[advertises whether] creating an aggregate `Datastream` or `MultiDatastream` also instantiates parent cells up to `coarsestZoneLevel`.
-test-method:: del:[Inspect the landing page (the root URI):] add:[Create observations that materialize a `Cell` and verify that the implementation creates aggregate streams up to the coarsest resolution level:]
-
-part:: del:[Find the JSON object in the `serverSettings` object with the name `{identifier}/conf/core`.] add:[Traverse the cells up to the coarsest cell and check that each cell is materialized.]
-====
-
-
-
-=== DGGS *del:[Cell CRUD] add:[Cell]* Conformance Class Tests
+=== del:[DGGS] *Cell* Conformance Class Tests
 
 [conformance_test]
 ====
@@ -166,7 +176,7 @@ identifier:: {identifier}/conf/cell/read
 inherit:: {identifier}/conf/core/entities
 target:: {identifier}/conf/cell
 
-target:: {identifier}/req/read/entity
+target:: {identifier}/req/cell-crud/read
 
 
 test-purpose:: Verify that the implementation supports reading `Cell` entities via HTTP GET.
@@ -181,24 +191,27 @@ part:: Construct a URL to a `Cell` entity and verify the response.
 
 part:: Construct a URL to a non-existing `Cell` and verify that the service responds with HTTP 404, as specified in <<OGC18-088>>.
 
-part:: Construct a navigationLink URL `Cells({id})/Parent`, `Cells({id})/Children`, del:[`Cells({id})/Observations`, ]and `Cells({id})/Datastreams`, and verify the responses.
+part:: Construct a navigationLink URL `Cells({id})/Parent`, `Cells({id})/Children`, and `Cells({id})/Datastreams`, and verify the responses.
 ====
 
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/cell/direct-create
+identifier:: {identifier}/conf/cell/methods
 target:: {identifier}/conf/cell
 
-target:: {identifier}/req/cell-cud/actor
-target:: {identifier}/req/cell-cud/direct-create
+target:: {identifier}/req/cell-crud/methods
 
 
-test-purpose:: To verify that a client cannot create a `Cell` by posting to the `Cell` entity type.
+test-purpose:: To verify that a client cannot create, update, or delete a `Cell`.
 test-method:: As a client:
 
-part:: Send an HTTP POST request to the `Cell` entity type with a valid `Cell` representation and verify that the service responds with HTTP 403 Forbidden and does not create a `Cell`.
+part:: Send an HTTP POST request to the `Cell` entity type with a valid `Cell` representation and verify that the service responds with del:[HTTP 403 Forbidden] add:[HTTP 405 Method Not Allowed, with an `Allow` header whose value is `GET`,] and does not create a `Cell`.
+
+part:: add:[Send an HTTP PATCH request and an HTTP PUT request to an existing `Cell` and verify that the service responds with HTTP 405 Method Not Allowed, with an `Allow` header whose value is `GET`, and that the `Cell` is unchanged.]
+
+part:: add:[Send an HTTP DELETE request to an existing `Cell` and verify that the service responds with HTTP 405 Method Not Allowed, with an `Allow` header whose value is `GET`, and that a subsequent HTTP GET returns the `Cell`.]
 ====
 
 [conformance_test]
@@ -207,15 +220,15 @@ part:: Send an HTTP POST request to the `Cell` entity type with a valid `Cell` r
 identifier:: {identifier}/conf/cell/inline-create
 target:: {identifier}/conf/cell
 
-target:: {identifier}/req/cell-cud/inline-create
+target:: {identifier}/req/cell-crud/inline-create
 
 
 test-purpose:: To verify that inline creation of a `Cell` is rejected with HTTP 400 Bad Request.
 test-method:: As a client:
 
-part:: Create del:[an `Observation`] add:[a `Datastream`] whose body contains an inline `Cell` representation that sets a property other than `@iot.id`, and verify that the service responds with HTTP del:[403 Forbidden] add:[400 Bad Request] and does not create the del:[`Observation`] add:[`Datastream`] or the `Cell`.
+part:: Create a `Datastream` whose body contains an inline `Cell` representation that sets a property other than `@iot.id`, and verify that the service responds with HTTP 400 Bad Request and does not create the `Datastream` or the `Cell`.
 
-part:: del:[Repeat the test with a `Datastream`. ]If the implementation conforms to the MultiDatastream Requirements Class of <<OGC18-088>>, repeat the test with a `MultiDatastream`.
+part:: If the implementation conforms to the MultiDatastream Requirements Class of <<OGC18-088>>, repeat the test with a `MultiDatastream`.
 ====
 
 [conformance_test]
@@ -224,70 +237,74 @@ part:: del:[Repeat the test with a `Datastream`. ]If the implementation conforms
 identifier:: {identifier}/conf/cell/create-by-reference
 target:: {identifier}/conf/cell
 
-target:: {identifier}/req/cell-cud/create-by-reference
+target:: {identifier}/req/cell-crud/create-by-reference
 
 
-test-purpose:: To verify that a client refers to a `Cell` and that the implementation instantiates the `Cell` if it does not exist, with `zoneId` identical to `@iot.id`.
-test-method:: As a client, using a `Cell` `@iot.id` that does not yet exist and whose geometry is spatially within the advertised del:[cell-create boundary] add:[cells boundary]:
+test-purpose:: To verify that a client refers to a `Cell` and that the implementation instantiates the `Cell` if it does not exist, with `zoneId` identical to `@iot.id`add:[, and that it does not instantiate a parent `Cell`].
+test-method:: As a client, using a `Cell` `@iot.id` that does not yet exist and whose del:[geometry is spatially] add:[centroid is] within the advertised cells materialization boundary add:[(written `<zone-id>` below)]:
 
-part:: Create del:[an `Observation`] add:[a `Datastream`] whose body contains `"Cell": { "@iot.id": "309f09" }` and no other `Cell` property. Verify that the service accepts the request as specified in <<OGC18-088>>.
+part:: Create a `Datastream` whose body contains del:[`"Cell": { "@iot.id": "309f09" }`] add:[`"Cell": { "@iot.id": "<zone-id>" }`] and no other `Cell` property. Verify that the service accepts the request as specified in <<OGC18-088>>.
 
-part:: Issue HTTP GET to `Cells('309f09')` and verify that the `Cell` exists, that `@iot.id` is the JSON string `"309f09"`, that `zoneId` is `"309f09"`, and that `system` is identical to the advertised `gridSystem`. If the `Cell` has a `boundary` property, verify that `encodingType` is present.
+part:: Issue HTTP GET to del:[`Cells('309f09')`] add:[`Cells('<zone-id>')`] and verify that the `Cell` exists, that `@iot.id` is the JSON string del:[`"309f09"`] add:[`"<zone-id>"`], that `zoneId` is del:[`"309f09"`] add:[`"<zone-id>"`], and that `system` is identical to the advertised `gridSystem`. If the `Cell` has a `boundary` property, verify that `encodingType` is present.
+
+part:: add:[If the parent of that `Cell` did not exist before the request, verify that it still does not exist, or that `Cells('<zone-id>')/Parent` is empty.]
 
 part:: Repeat the create-by-reference request with the same `@iot.id` and verify that the existing `Cell` is reused (no second `Cell` with that identifier).
-
-del:[part:: If the implementation also claims the Authentication Conformance Class, perform this test as an authenticated client whose `Cell` is spatially within the advertised cell-create boundary.]
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/cell/cells-boundary
+identifier:: {identifier}/conf/cell/zone-validation
 target:: {identifier}/conf/cell
 
-target:: {identifier}/req/cell-cud/create-by-reference
+target:: {identifier}/req/cell-crud/zone-validation
 
 
-test-purpose:: To verify that the implementation materializes a `Cell` only when that `Cell` is spatially within the advertised cells boundary.
-test-method:: As a client:
+test-purpose:: add:[To verify that a reference to an invalid zone is rejected with HTTP 400 Bad Request and does not materialize a `Cell`.]
+test-method:: add:[As a client, create a `Datastream` that refers to each of the following `Cell` identifiers. For each, verify that the service responds with HTTP 400 Bad Request and that HTTP GET of that `Cell` returns HTTP 404:]
 
-part:: Submit a create-by-reference request for a `Cell` that is not spatially within the advertised del:[cell-create boundary] add:[cells boundary] and verify that the service responds with HTTP 403 Forbidden and does not materialize the `Cell`.
+part:: add:[a CharacterString that is not a valid zone identifier of the advertised `gridSystem`;]
+
+part:: add:[for H3 or Geohash, a valid zone identifier written in upper case;]
+
+part:: add:[a valid zone identifier whose zone level is smaller than `coarsestZoneLevel` or larger than `finestZoneLevel`, where such a zone level exists in the hierarchical grid system.]
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/cell/update
+identifier:: {identifier}/conf/cell/cells-materialization-boundary
 target:: {identifier}/conf/cell
 
-target:: {identifier}/req/cell-cud/update
+target:: {identifier}/req/cell-crud/zone-validation
 
 
-test-purpose:: To verify that a request to update a `Cell` is rejected with HTTP 403 Forbidden.
+test-purpose:: To verify that the implementation materializes a `Cell` only when del:[that `Cell`] add:[the centroid of its zone] is del:[spatially] within the advertised cells materialization boundary.
 test-method:: As a client:
 
-part:: Send an HTTP PATCH request to an existing `Cell` and verify that the service responds with HTTP 403 Forbidden and that the `Cell` is unchanged.
-
-part:: Send an HTTP PUT request to an existing `Cell` and verify that the service responds with HTTP 403 Forbidden and that the `Cell` is unchanged.
+part:: Submit a create-by-reference request for a `Cell` add:[whose centroid] is not del:[spatially] within the advertised cells materialization boundary and verify that the service responds with del:[HTTP 403 Forbidden] add:[HTTP 400 Bad Request] and does not materialize the `Cell`.
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/cell/delete
+identifier:: {identifier}/conf/cell/relink
 target:: {identifier}/conf/cell
 
-target:: {identifier}/req/cell-cud/delete
+target:: {identifier}/req/cell-crud/relink
 
 
-test-purpose:: To verify that a request to delete a `Cell` is rejected with HTTP 403 Forbidden.
-test-method:: As a client:
+test-purpose:: add:[To verify that the `Cell` of a stream that has observations cannot be changed.]
+test-method:: add:[As a client, use a `Datastream` that is linked to a `Cell` and has at least one `Observation`:]
 
-part:: Send an HTTP DELETE request to an existing `Cell` and verify that the service responds with HTTP 403 Forbidden and that a subsequent HTTP GET returns the `Cell`.
+part:: add:[Send an HTTP PATCH request that sets `Cell` to a reference to another valid `Cell` and verify that the service responds with HTTP 400 Bad Request and that the `Datastream` is still linked to the original `Cell`.]
+
+part:: add:[If the implementation conforms to the MultiDatastream Requirements Class of <<OGC18-088>>, repeat the test with a `MultiDatastream`.]
 ====
 
 
-=== DGGS *Aggregation* Conformance Class Tests
+=== del:[DGGS] *Aggregation* Conformance Class Tests
 
 [conformance_test]
 ====
@@ -303,9 +320,30 @@ test-method:: Inspect the landing page (the root URI):
 
 part:: Find the JSON object in the `serverSettings` object with the name `{identifier}/conf/aggregation`.
 
-part:: Verify that `intervals` is a non-empty JSON array of CharacterString values.
+part:: Verify that `intervals` is a non-empty JSON array of del:[CharacterString values] add:[ISO 8601 durations. Verify that each duration shorter than one day divides one day without remainder, and that each other duration is `P1D`, `P1M`, or `P1Y`].
 
 part:: Verify that `zoneLevels` is a JSON object whose values are JSON arrays of interval identifiers, and that every interval identifier in those arrays is listed in `intervals`.
+
+part:: add:[Inspect an aggregate `Observation` and verify that its `phenomenonTime` starts and ends at UTC instants that are aligned as specified for its interval.]
+====
+
+[conformance_test]
+====
+[%metadata]
+identifier:: {identifier}/conf/aggregation/stream-type
+target:: {identifier}/conf/aggregation
+
+target:: {identifier}/req/aggregation/stream-type
+
+
+test-purpose:: add:[To verify that the implementation advertises the form of its aggregate streams and uses that form.]
+test-method:: add:[Inspect the landing page and the aggregate streams:]
+
+part:: add:[Verify that the `{identifier}/conf/aggregation` object has a property `aggregateStreamType` whose value is `Datastream` or `MultiDatastream`.]
+
+part:: add:[Verify that every stream with `properties.role` equal to `aggregate` is an entity of the advertised type.]
+
+part:: add:[If the value is `MultiDatastream`, verify that the `conformance` array of `serverSettings` contains the MultiDatastream Requirements Class of <<OGC18-088>>.]
 ====
 
 [conformance_test]
@@ -318,13 +356,34 @@ target:: {identifier}/req/aggregation/functions
 
 
 test-purpose:: To verify that aggregate results match the advertised aggregate functions calculated from the contributing raw observations.
-test-method:: Create add:[a `Datastream` linked by reference to a `Cell`. Create] two or more numeric raw `Observation` entities del:[linked by reference to the same `Cell`] add:[in that `Datastream`], with `phenomenonTime` values that fall in one advertised interval that applies at that cell's `zoneLevel`. After the implementation has published the aggregate:
+test-method:: Create a `Datastream` linked by reference to a `Cell`. Create two or more numeric raw `Observation` entities in that `Datastream`, with `phenomenonTime` values that fall in one del:[advertised interval] add:[instance of an advertised interval] that applies at that cell's `zoneLevel`. add:[Create one further raw `Observation` whose `phenomenonTime` is exactly the end of that instance.] After the implementation has published the aggregate:
 
-part:: Read the aggregate `Observation` of the `Datastream` or `MultiDatastream` linked to that `Cell` for that interval.
+part:: Read the aggregate `Observation` of the `Datastream` or `MultiDatastream` linked to that `Cell` for that interval add:[instance].
 
-part:: If the aggregate is a `MultiDatastream`, verify that `result` is a JSON array whose length equals the number of advertised aggregate functions and whose order is `min`, `max`, `avg`, `stddev`, `count`. If the aggregate is a `Datastream`, verify that `result` is the value of that `Datastream`'s aggregate function.
+part:: If the aggregate is a `MultiDatastream`, verify that `result` is a JSON array whose length equals the number of advertised aggregate functions and whose order is `min`, `max`, `avg`, `stddev`, `count` add:[followed by any additional advertised functions]. If the aggregate is a `Datastream`, verify that `result` is the value of del:[that `Datastream`'s aggregate function] add:[the aggregate function of that `Datastream`].
 
-part:: Verify that min, max, avg, and count match the contributing raw results and the advertised equations. If two or more raw results contribute, verify that stddev is the sample standard deviation. If fewer than two raw results contribute, verify that stddev is null.
+part:: Verify that min, max, avg, and count match the contributing raw results and the del:[advertised equations] add:[definitions in <<observed-properties-functions>>]. If two or more raw results contribute, verify that stddev is the sample standard deviation. If fewer than two raw results contribute, verify that stddev is null.
+
+part:: add:[Verify that the observation whose `phenomenonTime` is the end of the instance does not contribute to that instance.]
+
+part:: add:[Verify that the observations of aggregate streams linked to that `Cell` do not contribute.]
+====
+
+[conformance_test]
+====
+[%metadata]
+identifier:: {identifier}/conf/aggregation/minimum-count
+target:: {identifier}/conf/aggregation
+
+target:: {identifier}/req/aggregation/minimum-count
+
+
+test-purpose:: add:[To verify that no aggregate is published from fewer raw observations than the advertised minimum count.]
+test-method:: add:[If the `{identifier}/conf/aggregation` object has no property `minimumCount`, this test is passed. Otherwise:]
+
+part:: add:[Verify that `minimumCount` is a positive Integer.]
+
+part:: add:[In a `Cell` without other contributions, create fewer than `minimumCount` numeric raw observations in one interval instance. Verify that no aggregate `Observation` is published for that `Cell` and instance.]
 ====
 
 [conformance_test]
@@ -336,12 +395,12 @@ target:: {identifier}/conf/aggregation
 target:: {identifier}/req/aggregation/traversal
 
 
-test-purpose:: To verify that aggregation starts at the finest cell and applies when the implementation creates the aggregate stream.
-test-method:: Create a numeric raw `Observation` del:[linked by reference to a `Cell`] add:[in a `Datastream` that is linked by reference to a `Cell`] whose `zoneLevel` is finer than the advertised `coarsestZoneLevel` and whose parent `Cell` entities do not yet exist. After the implementation has published aggregates:
+test-purpose:: To verify that aggregation starts at the finest cell and applies when the implementation creates the aggregate del:[stream] add:[stream, and that the implementation instantiates parent cells up to `coarsestZoneLevel`].
+test-method:: Create a numeric raw `Observation` in a `Datastream` that is linked by reference to a `Cell` whose `zoneLevel` is finer than the advertised `coarsestZoneLevel` and whose parent `Cell` entities do not yet exist. After the implementation has published aggregates:
 
-part:: Follow `Parent` from the linked `Cell` until there is no parent. Verify that each visited parent exists, that it is spatially within the advertised cells boundary, and that the last cell in the chain has `zoneLevel` less than or equal to the advertised `coarsestZoneLevel`. For each cell on that path, verify that a `Datastream` or a `MultiDatastream` linked to that `Cell` has an aggregate `Observation` for each interval that the landing page lists for that cell's `zoneLevel`.
+part:: Follow `Parent` from the linked `Cell` until there is no parent. Verify that each visited parent exists, that del:[it is spatially] add:[its centroid is] within the advertised cells materialization boundary, and that the last cell in the chain has `zoneLevel` less than or equal to the advertised `coarsestZoneLevel`. For each cell on that path, verify that a `Datastream` or a `MultiDatastream` linked to that `Cell` has an aggregate `Observation` for each interval that the landing page lists for that cell's `zoneLevel`.
 
-part:: Use a `Cell` that is spatially within the cells boundary and whose parent is not spatially within that boundary. Verify that the parent `Cell` is not materialized.
+part:: Use a `Cell` del:[that is spatially within the cells materialization boundary and whose parent is not spatially within that boundary] add:[whose centroid is within the cells materialization boundary and whose parent's centroid is not]. Verify that the parent `Cell` is not materialized.
 
 part:: Verify that no aggregate `Datastream` or `MultiDatastream` is required for an interval that the landing page does not list for that zone level.
 ====
@@ -349,10 +408,10 @@ part:: Verify that no aggregate `Datastream` or `MultiDatastream` is required fo
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/aggregation/multidatastream
+identifier:: {identifier}/conf/aggregation/streams
 target:: {identifier}/conf/aggregation
 
-target:: {identifier}/req/aggregation/multidatastream
+target:: {identifier}/req/aggregation/streams
 
 
 test-purpose:: To verify that aggregates are published as `Observation` entities of a `Datastream` or a `MultiDatastream` linked to the cell.
@@ -360,11 +419,38 @@ test-method:: Inspect an aggregate `Datastream` or `MultiDatastream` and one of 
 
 part:: Verify that the stream has a `Cell` association to the visited `Cell`.
 
+part:: add:[Verify that `properties.role` is `aggregate`, that `properties.interval` is one of the advertised intervals, and, for the `Datastream` form, that `properties.function` is the `id` of an advertised function. Verify that the stream has a `Thing` and a `Sensor`.]
+
 part:: If the aggregate is a `Datastream`, verify that its `ObservedProperty` is the derived `ObservedProperty` of one advertised aggregate function and that `result` is the value of that function.
 
-part:: If the aggregate is a `MultiDatastream`, verify that `observationType` is `http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_ComplexObservation`, that the `ObservedProperties` array has one derived `ObservedProperty` for each advertised aggregate function, in that order, and that `unitOfMeasurements` matches as specified in <<OGC18-088>> Req 42.
+part:: If the aggregate is a `MultiDatastream`, verify that `observationType` is `http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_ComplexObservation`, add:[that `multiObservationDataTypes` has one entry for each advertised aggregate function,] that the `ObservedProperties` array has one derived `ObservedProperty` for each advertised aggregate function, in that order, and that `unitOfMeasurements` matches as specified in <<OGC18-088>> Req 42.
 
-part:: Verify that the aggregate `Observation` has a `phenomenonTime` period equal to the aggregate interval. If the aggregate is a `MultiDatastream`, verify that `result` is an array whose length equals the number of advertised aggregate functions.
+part:: add:[Verify that the unit of `count` has `definition` `http://www.opengis.net/def/uom/OGC/1.0/unity`.]
+
+part:: Verify that the aggregate `Observation` has a `phenomenonTime` period equal to the aggregate interval add:[instance]. If the aggregate is a `MultiDatastream`, verify that `result` is an array whose length equals the number of advertised aggregate functions.
+
+part:: add:[As a client that is not an administrator, create a `Datastream` with `properties.role` equal to `aggregate`, and send an HTTP PATCH request and an HTTP DELETE request to an aggregate stream. Verify that each request is rejected with HTTP 403 Forbidden.]
+====
+
+[conformance_test]
+====
+[%metadata]
+identifier:: {identifier}/conf/aggregation/publication
+target:: {identifier}/conf/aggregation
+
+target:: {identifier}/req/aggregation/publication
+
+
+test-purpose:: add:[To verify that aggregates are published and recalculated within the advertised delay.]
+test-method:: add:[Inspect the landing page and use a `Datastream` linked to a `Cell`:]
+
+part:: add:[Verify that the `{identifier}/conf/aggregation` object has a property `maxPublicationDelay` whose value is an ISO 8601 duration.]
+
+part:: add:[Create numeric raw observations in one interval instance. Verify that the aggregate `Observation` of that instance exists no later than the end of the instance plus `maxPublicationDelay`.]
+
+part:: add:[After that time, create a raw observation whose `phenomenonTime` falls in the same instance. Verify that the aggregate `Observation` is recalculated no later than `maxPublicationDelay` after that request.]
+
+part:: add:[Delete all raw observations of that instance. Verify that the aggregate `Observation` of that instance is deleted no later than `maxPublicationDelay` after the last deletion.]
 ====
 
 [conformance_test]
@@ -384,7 +470,7 @@ part:: Verify that the contributing `Datastreams` use the same `unitOfMeasuremen
 
 part:: Verify that aggregate `Datastreams` for the same aggregate function use the same `ObservedProperty` and the same `unitOfMeasurement`.
 
-part:: Verify that the aggregate `MultiDatastreams` use the same `ObservedProperties` array. del:[and the same `unitOfMeasurements` array.]
+part:: Verify that the aggregate `MultiDatastreams` use the same `ObservedProperties` array.
 ====
 
 [conformance_test]
@@ -396,54 +482,132 @@ target:: {identifier}/conf/aggregation
 target:: {identifier}/req/aggregation/observed-area
 
 
-test-purpose:: To verify that `observedArea` of a `Datastream` or `MultiDatastream` linked to a `Cell` is the `boundary` of that `Cell`.
-test-method:: Inspect each `Datastream` and each `MultiDatastream` that has a `Cell` association:
+test-purpose:: To verify that `observedArea` of del:[a `Datastream` or `MultiDatastream`] add:[an aggregate stream] linked to a `Cell` add:[with a `boundary`] is the `boundary` of that `Cell`.
+test-method:: Inspect each del:[`Datastream` and each `MultiDatastream`] add:[aggregate stream] that has a `Cell` association:
 
-part:: Read the associated `Cell` and verify that `boundary` is present.
+part:: Read the associated `Cell` and del:[verify that `boundary` is present] add:[determine whether it has a `boundary`].
 
-part:: Verify that `observedArea` is equal to that `boundary`.
+part:: add:[If the `Cell` has a `boundary`,] verify that `observedArea` is equal to that `boundary`.
+====
+
+
+=== *EntityLinking* Conformance Class Tests
+
+[conformance_test]
+====
+[%metadata]
+identifier:: {identifier}/conf/entity-linking/links
+target:: {identifier}/conf/entity-linking
+
+target:: {identifier}/req/entity-linking/links
+
+
+test-purpose:: To verify that the implementation stores entity links and removes server-generated members before storing.
+test-method:: As an administrator, select an entity that contains a registered entity link, as advertised in `registeredLinks`:
+
+part:: Verify that the entity link has the form `<linkName>.<TargetEntityType>@iot.id`, that `<linkName>` starts with a letter and contains only letters, digits, and underscores, and that its value is the `@iot.id` of an existing entity of `<TargetEntityType>`.
+
+part:: Send an HTTP PATCH request whose `properties` contains that entity link and, in the same JSON object, a member `<linkName>.<TargetEntityType>@iot.navigationLink` and a member `<linkName>.<TargetEntityType>`. Read the stored entity with `$select=properties` and without `$expand`, and verify that the entity link is stored and that the member `<linkName>.<TargetEntityType>` is not.
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/aggregation/landing-page-functions
-target:: {identifier}/conf/aggregation
+identifier:: {identifier}/conf/entity-linking/navigation
+target:: {identifier}/conf/entity-linking
 
-target:: {identifier}/req/aggregation/landing-page-functions
+target:: {identifier}/req/entity-linking/navigation
 
 
-test-purpose:: To verify that the implementation advertises each aggregate function with a definition identifier and a well-accepted mathematical equation.
-test-method:: Inspect the landing page (the root URI):
+test-purpose:: To verify that the implementation returns a navigation link for each entity link.
+test-method:: Read an entity that contains a registered entity link:
 
-part:: Find the JSON object in the `serverSettings` object with the name `{identifier}/conf/del:[observed-properties] add:[aggregation]`.
-
-part:: Verify that `functions` is a JSON array of five objects whose `id` values are `min`, `max`, `avg`, `stddev`, and `count`, in that order.
-
-part:: For each object, verify that `definition` is a URI, that `equation` is a non-empty CharacterString, and that `method` is a non-empty CharacterString.
+part:: For each entity link in `properties`, verify that the same JSON object has a member `<linkName>.<TargetEntityType>@iot.navigationLink`, and that an HTTP GET of its value returns the target entity.
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/aggregation/landing-page-entity-linking
-target:: {identifier}/conf/aggregation
+identifier:: {identifier}/conf/entity-linking/odata
+target:: {identifier}/conf/entity-linking
 
-target:: {identifier}/req/aggregation/landing-page-entity-linking
+target:: {identifier}/req/entity-linking/odata
 
 
-test-purpose:: To verify that the implementation advertises entity linking as specified in <<INSIDE-EntityLinking>>.
-test-method:: Inspect the landing page (the root URI):
+test-purpose:: To verify that the implementation supports `$expand` and `$filter` on entity links.
+test-method:: Select an entity of a source entity type that contains a registered entity link, as advertised in `registeredLinks`. Let `<path>` be the path of that entity link and `<id>` the `@iot.id` of its target entity. Repeat for an entity link that is a member of the `properties` object itself and for one that is a member of a nested JSON object, where registered entity links of both kinds exist:
 
-part:: Verify that the `conformance` array of `serverSettings` contains `https://github.com/INSIDE-information-systems/SensorThingsAPI/blob/master/EntityLinking/Linking.md`.
+part:: Request the entity with `$expand=properties/<path>.<TargetEntityType>`. Verify that the JSON object that contains the entity link also contains a member `<linkName>.<TargetEntityType>` whose value is a representation of an entity with `@iot.id` equal to `<id>`, and that this representation is equal to the response to an HTTP GET of the value of `<linkName>.<TargetEntityType>@iot.navigationLink`.
 
-part:: Find the JSON object in the `serverSettings` object with that name and verify that `registeredLinks` includes `ObservedProperty/properties/derivations/derivation`, `ObservedProperty/properties/prov:wasDerivedFrom`, and `ObservedProperty/properties/prov:qualifiedDerivation/prov:wasDerivedFrom`.
+part:: Request the entity without `$expand`. Verify that the response does not contain the member `<linkName>.<TargetEntityType>`.
 
-part:: Verify that each of those registered links has `targetType` equal to `ObservedProperty`.
+part:: Request the entities of the source entity type with `$filter=properties/<path>.<TargetEntityType>/id eq <id>`. Verify that the response contains the selected entity, and that each entity in the response has an entity link at `<path>` whose value is `<id>`.
+
+part:: Read a property `<property>` other than `id` of the target entity, for example `name`, with value `<value>`. Request the entities of the source entity type with `$filter=properties/<path>.<TargetEntityType>/<property> eq <value>`. Verify that the response contains the selected entity, and that the target entity of the entity link at `<path>` of each entity in the response has `<property>` equal to `<value>`.
+
+part:: Where an entity of the source entity type without an entity link at `<path>` exists, verify that it is not in the responses to the two requests with `$filter`.
+
+part:: Request the entities of the source entity type with `$filter=properties/<path>.<TargetEntityType>/id eq <id>&$expand=properties/<path>.<TargetEntityType>`. Verify that each entity in the response contains the expanded target entity with `@iot.id` equal to `<id>`.
 ====
 
+[conformance_test]
+====
+[%metadata]
+identifier:: {identifier}/conf/entity-linking/registration
+target:: {identifier}/conf/entity-linking
 
-=== DGGS *ObservedProperties* Conformance Class Tests
+target:: {identifier}/req/entity-linking/registration
+
+
+test-purpose:: To verify that the implementation registers the entity links on the landing page.
+test-method:: Inspect the landing page (the root URI):
+
+part:: Verify that the `conformance` array of `serverSettings` contains `{identifier}/conf/entity-linking`.
+
+part:: Find the JSON object in the `serverSettings` object with the name `{identifier}/conf/entity-linking` and verify that it contains `registeredLinks`, a JSON object whose names are a source entity type, followed by `/properties/`, followed by the path of an entity link.
+
+part:: Verify that each value in `registeredLinks` has a `targetType` that is the name of an entity type of <<OGC18-088>> and a `description` that is a CharacterString.
+====
+
+=== del:[DGGS] *ObservedProperties* Conformance Class Tests
+
+[conformance_test]
+====
+[%metadata]
+identifier:: {identifier}/conf/observed-properties/functions
+target:: {identifier}/conf/observed-properties
+
+target:: {identifier}/req/observed-properties/functions
+
+
+test-purpose:: To verify that the implementation advertises each aggregate function with a definition identifier and del:[a well-accepted mathematical equation] add:[an equation].
+test-method:: Inspect the landing page (the root URI):
+
+part:: Find the JSON object in the `serverSettings` object with the name del:[`{identifier}/conf/aggregation`] add:[`{identifier}/conf/observed-properties`].
+
+part:: Verify that `functions` is a JSON array del:[of five objects] whose add:[first five objects have] `id` values del:[are] `min`, `max`, `avg`, `stddev`, and `count`, in that order.
+
+part:: For each object, verify that `definition` is a URI, that `equation` is a non-empty CharacterString, and that `method` is a non-empty CharacterString. add:[Verify that the `id` values are unique.]
+
+part:: add:[For each of the first five objects, verify that `definition` is `http://www.opengis.net/def/function/sensorthings-mrsta/1.0/` followed by its `id`.]
+====
+
+[conformance_test]
+====
+[%metadata]
+identifier:: {identifier}/conf/observed-properties/registered-links
+target:: {identifier}/conf/observed-properties
+
+target:: {identifier}/req/observed-properties/registered-links
+
+
+test-purpose:: add:[To verify that the implementation registers the entity links between base and derived `ObservedProperty` entities.]
+test-method:: Inspect the landing page (the root URI):
+
+part:: Find the JSON object in the `serverSettings` object with del:[that name] add:[the name `{identifier}/conf/entity-linking`] and verify that `registeredLinks` includes del:[`ObservedProperty/properties/derivations/derivation`] add:[`ObservedProperty/properties/derivations/<id>/derivation` for the `id` of each advertised aggregate function] del:[,] add:[and] del:[`ObservedProperty/properties/prov:wasDerivedFrom`] add:[`ObservedProperty/properties/wasDerivedFrom`]del:[, and `ObservedProperty/properties/prov:qualifiedDerivation/prov:wasDerivedFrom`].
+
+part:: Verify that each of those registered links has `targetType` equal to `ObservedProperty` add:[and a `description` that is a CharacterString].
+====
 
 [conformance_test]
 ====
@@ -454,14 +618,14 @@ target:: {identifier}/conf/observed-properties
 target:: {identifier}/req/observed-properties/base
 
 
-test-purpose:: To verify that a base `ObservedProperty` identifies the derived aggregate `ObservedProperty` entities with entity linking.
+test-purpose:: To verify that a base `ObservedProperty` identifies the derived aggregate `ObservedProperty` entities with entity del:[linking] add:[links].
 test-method:: Inspect a base `ObservedProperty` for which the implementation calculates aggregates:
 
 part:: Verify that `properties.role` is `base`.
 
-part:: Verify that `properties.derivations` is a JSON array with one `derivation.ObservedProperty@iot.id` for each advertised aggregate function.
+part:: Verify that `properties.derivations` is a JSON del:[array with one `derivation.ObservedProperty@iot.id` for each advertised aggregate function] add:[object with one member for each advertised aggregate function, whose name is the `id` of that function and whose value is a JSON object that contains `derivation.ObservedProperty@iot.id`].
 
-part:: Verify that `properties.aggregations` has an entry for `min`, `max`, `avg`, `stddev`, and `count`, that each `method` matches the advertised function `method`, and that each `target_id` is the `@iot.id` of the corresponding derived `ObservedProperty`.
+part:: add:[If `properties.aggregations` is present, verify] del:[Verify] that del:[`properties.aggregations`] add:[it] has an entry for del:[`min`, `max`, `avg`, `stddev`, and `count`] add:[each advertised function], that each `method` matches the advertised function `method`, and that each `target_id` is the `@iot.id` of the corresponding derived `ObservedProperty` add:[and is identical to the value of the entity link in `properties.derivations` for that function].
 ====
 
 [conformance_test]
@@ -482,7 +646,24 @@ part:: Verify that `properties.aggregation_method` is identical to the advertise
 
 part:: Verify that `properties.aggregation_function` is identical to the advertised function `definition` URI.
 
-part:: Verify that `prov:wasDerivedFrom.ObservedProperty@iot.id` is the `@iot.id` of the base `ObservedProperty`.
+part:: Verify that del:[`prov:wasDerivedFrom.ObservedProperty@iot.id`] add:[`wasDerivedFrom.ObservedProperty@iot.id`] is the `@iot.id` of the base `ObservedProperty`.
+====
+
+[conformance_test]
+====
+[%metadata]
+identifier:: {identifier}/conf/observed-properties/lifecycle
+target:: {identifier}/conf/observed-properties
+
+target:: {identifier}/req/observed-properties/lifecycle
+
+
+test-purpose:: add:[To verify that the implementation creates and manages the derived `ObservedProperty` entities and the managed properties of the base `ObservedProperty`.]
+test-method:: add:[Use a new `ObservedProperty`, and a raw `Datastream` with that `ObservedProperty` linked to a `Cell`:]
+
+part:: add:[Create a numeric raw `Observation`. When the first aggregate for that property is published, verify that the `ObservedProperty` has `properties.role` `base` and `properties.derivations`, and that each referenced derived `ObservedProperty` exists.]
+
+part:: add:[As a client that is not an administrator, send an HTTP PATCH request that changes `properties.derivations` of the base `ObservedProperty`. Verify that the service responds with HTTP 403 Forbidden and that the property is unchanged.]
 ====
 
 [conformance_test]
@@ -507,10 +688,10 @@ part:: Send an HTTP DELETE request to an existing derived `ObservedProperty` and
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/observed-properties/multidatastream
+identifier:: {identifier}/conf/observed-properties/aggregate-streams
 target:: {identifier}/conf/observed-properties
 
-target:: {identifier}/req/observed-properties/multidatastream
+target:: {identifier}/req/observed-properties/aggregate-streams
 
 
 test-purpose:: To verify that each value of an aggregate `Datastream` or `MultiDatastream` is linked to the advertised aggregate function through its `ObservedProperty`.
@@ -522,7 +703,7 @@ part:: If the aggregate is a `MultiDatastream`, verify that the `ObservedPropert
 ====
 
 
-=== DGGS *STAplus* Conformance Class Tests
+=== del:[DGGS] *STAplus* Conformance Class Tests
 
 [conformance_test]
 ====
@@ -554,4 +735,8 @@ test-method:: For each aggregate `Datastream` or `MultiDatastream` that is assoc
 part:: Identify the `Datastream` and `MultiDatastream` entities that provide the observations upon which the aggregate was calculated, and collect the `@iot.id` of the `License` of each of those entities.
 
 part:: Verify that `License/attributionText` is a space-separated string whose tokens are exactly the set of those `@iot.id` values.
+
+part:: add:[Verify that each of those `License` entities has the same `definition` as the `License` of the aggregate.]
+
+part:: add:[Create a raw observation in a further `Datastream` of that `Cell` with a different contributing `License` of the same `definition`. Verify that `attributionText` of the aggregate `License` then also contains the `@iot.id` of that `License`.]
 ====

@@ -8,7 +8,10 @@ def accept_changes(src)
     escaped = i.positive? && src[i - 1] == "\\"
     if !escaped && src[i, 4] == "del:" && src[i + 4] == "["
       _inner, i = take_macro(src, i + 5)
-      if src[i..].match?(/\A[ \t]*add:\[/)
+      # Drop the whitespace after a deletion when an addition follows, or when
+      # the deletion opened the line: a leading space would turn the line into
+      # an AsciiDoc literal paragraph.
+      if src[i..].match?(/\A[ \t]*add:\[/) || out.empty? || out.end_with?("\n")
         i += src[i..].match(/\A[ \t]*/)[0].length
       end
     elsif !escaped && src[i, 4] == "add:" && src[i + 4] == "["

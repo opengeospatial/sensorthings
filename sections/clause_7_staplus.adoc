@@ -1,21 +1,19 @@
 [[dggs-staplus]]
-== del:[DGGS STAplus Requirements]add:[STAplus Requirements]
+== STAplus Requirements
 
 === Overview
 
-The <<conformance_class_staplus,STAplus>> Conformance Class is optional. An implementation that claims it also conforms to <<OGC22-022r2>> (STAplus 1.0.1). del:[Contributor citation on an attribution license follows the Business Logic of the STAplus standard that the implementation claims.]
+The <<conformance_class_staplus,STAplus>> Conformance Class is optional. An implementation that claims it also conforms to <<OGC22-022r2>> (STAplus 1.0.1).
 
-The <<staplus,STAplus>> Requirements Class depends on the Core Conformance Class of <<OGC22-022r2>> (`{identifier-staplus}/conf/core`). add:[It defines two restrictions on that model.]
+The <<staplus,STAplus>> Requirements Class depends on the Core Conformance Class of <<OGC22-022r2>> (`{identifier-staplus}/conf/core`). It defines two restrictions on that model.
 
-del:[When this Conformance Class is claimed, each aggregate `MultiDatastream` is owned by a `Party` whose `role` is `system`. That `Party` is the producer of the aggregate. That association identifies aggregate `MultiDatastreams` among other streams.]
 
-add:[A `Party` that is associated with an aggregated `Datastream` or a `MultiDatastream` has `role` `system`.]
+A `Party` that is associated with an aggregated `Datastream` or a `MultiDatastream` has `role` `system`. The value `system` of `Party/role` is defined in <<OGC22-022r2>> for an autonomously acting computer, process, or similar.
 
-del:[Creator identification of the aggregate follows `{identifier-staplus}/req/business-logic/attribution` in <<OGC22-022r2>>. `Party/displayName` and `Party/authId` are not creator identification. When the `License` of the aggregate identifies an attribution license, contributors are identified by reference to the source `License` instances. Their `attributionText` is not copied onto the aggregate.]
 
-add:[When an aggregate `Datastream` or `MultiDatastream` is associated with a `License` whose `definition` identifies an attribution license, `License/attributionText` lists every `License` of the `Datastream` and `MultiDatastream` entities that provide the observations upon which the aggregate was calculated. The value is a space-separated string of the `@iot.id` values of those contributing licenses.]
+When an aggregate `Datastream` or `MultiDatastream` is associated with a `License` whose `definition` identifies an attribution license, `License/attributionText` lists every `License` of the `Datastream` and `MultiDatastream` entities that provide the observations upon which the aggregate was calculated. The value is a space-separated string of the `@iot.id` values of those contributing licenses. The implementation updates that value when the set of contributing licenses changes. Observations whose `License` has a different `definition` than the `License` of the aggregate do not contribute to that aggregate.
 
-NOTE: The Requirements Class in this section is part of the Conformance Class <<conformance_class_staplus,STAplus>>. add:[`{identifier}/req/staplus/attribution` replaces the use of `{identifier-staplus}/req/business-logic/attribution` for that citation.]
+NOTE: The Requirements Class in this section is part of the Conformance Class <<conformance_class_staplus,STAplus>>. `{identifier}/req/staplus/attribution` constrains `{identifier-staplus}/req/business-logic/attribution` for that citation. That requirement of <<OGC22-022r2>> already states that an aggregate identifies its contributors by reference to the source `License` instances and does not copy their `attributionText`. This Standard specifies the encoding of those references.
 
 [[staplus]]
 === Requirements Class *STAplus*
@@ -39,7 +37,7 @@ requirement:: {identifier}/req/staplus/attribution
 [%metadata]
 identifier:: {identifier}/req/staplus/party-role
 
-add:[A `Party` that is associated with an aggregated `Datastream` or a `MultiDatastream` SHALL have `role` equal to the CharacterString `system`.]
+A `Party` that is associated with an aggregated `Datastream` or a `MultiDatastream` SHALL have `role` equal to the CharacterString `system`.
 ====
 
 [[req-staplus-attribution]]
@@ -48,9 +46,11 @@ add:[A `Party` that is associated with an aggregated `Datastream` or a `MultiDat
 [%metadata]
 identifier:: {identifier}/req/staplus/attribution
 
-add:[When an aggregate `Datastream` or `MultiDatastream` is associated with a `License` whose `definition` identifies an attribution license, `License/attributionText` SHALL contain the list of all `License` entities of the `Datastream` and `MultiDatastream` entities that provide the observations upon which that aggregate was calculated.]
+When an aggregate `Datastream` or `MultiDatastream` is associated with a `License` whose `definition` identifies an attribution license, `License/attributionText` SHALL contain the list of all `License` entities of the `Datastream` and `MultiDatastream` entities that provide the observations upon which that aggregate was calculated.
 
-add:[The value of that `attributionText` SHALL be a space-separated string of the `@iot.id` values of those contributing `License` entities.]
+The value of that `attributionText` SHALL be a space-separated string of the `@iot.id` values of those contributing `License` entities. The `@iot.id` of a `License` that contributes to an aggregate SHALL NOT contain whitespace. The implementation SHALL update that `attributionText` when the set of contributing `License` entities changes.
+
+The `License` of an aggregate `Datastream` or `MultiDatastream` SHALL have the same `definition` as the `License` of every contributing `Datastream`. Observations of a `Datastream` whose `License` has a different `definition` SHALL NOT contribute to that aggregate.
 ====
 
 .Example aggregate `MultiDatastream` associated with a system `Party` and an attribution `License`
@@ -59,9 +59,10 @@ add:[The value of that `attributionText` SHALL be a space-separated string of th
 ----
 {
   "@iot.id": 42,
-  "name": "H3 891f8d7a49bffff 1hour aggregate",
-  "description": "Aggregated observations (min/max/avg/stddev/count) for H3 cell 891f8d7a49bffff at interval 1hour",
+  "name": "H3 891f8d7a49bffff PT1H aggregate",
+  "description": "Aggregated observations (min/max/avg/stddev/count) for H3 cell 891f8d7a49bffff at interval PT1H",
   "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_ComplexObservation",
+  "properties": { "role": "aggregate", "interval": "PT1H" },
   "Cell": { "@iot.id": "891f8d7a49bffff" },
   "Party": { "@iot.id": 1 },
   "License": { "@iot.id": 9 }
@@ -74,7 +75,7 @@ The associated `Party`:
 ----
 {
   "@iot.id": 1,
-  "displayName": "DGGS aggregation",
+  "displayName": "Aggregation service",
   "role": "system",
   "description": "Autonomous process that publishes aggregate Datastreams and MultiDatastreams"
 }

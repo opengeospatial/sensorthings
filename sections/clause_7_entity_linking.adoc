@@ -1,0 +1,221 @@
+[[dggs-entity-linking]]
+== EntityLinking Requirements
+
+[[entity-linking-overview]]
+=== Overview
+
+An entity link connects an entity to another entity through a member of its `properties` object. This Standard uses entity links to connect a base `ObservedProperty` to the derived `ObservedProperty` of each aggregate function, and back, as specified in <<observed-properties>>. The <<entity-linking,EntityLinking>> Requirements Class specifies how entity links are written, stored, navigated, queried with `$expand` and `$filter`, and registered on the landing page.
+
+An entity link is a member of the `properties` object of an entity whose name has the form `<linkName>.<TargetEntityType>@iot.id`. This `<linkName>` is the name of the link. It starts with a letter and contains only letters, digits, and underscores, so that it can be used as a segment of a path in `$expand` and `$filter`. `<TargetEntityType>` is the name of an entity type of <<OGC18-088>>, for example `ObservedProperty`. The value of the member is the `@iot.id` of the target entity. An entity link can be a member of the `properties` object itself or of a JSON object nested in it. This Requirements Class does not specify entity links in a JSON object that is an element of a JSON array.
+
+The `<path>` of an entity link is the sequence of the names of the members on the way from the `properties` object to the JSON object that contains the entity link, each followed by `/`, and ending with `<linkName>`. For example, the `<path>` of the entity link `derivation.ObservedProperty@iot.id` in `properties.derivations.min` is `derivations/min/derivation`. For an entity link that is a member of the `properties` object itself, `<path>` is `<linkName>`.
+
+The <<conformance_class_observed_properties,ObservedProperties>> and <<conformance_class_aggregation,Aggregation>> Conformance Classes depend on this Conformance Class. The Requirements Classes that use entity links specify which entity links are registered.
+
+NOTE: The Requirements Class in this section is part of the Conformance Class <<conformance_class_entity_linking,EntityLinking>>.
+
+[[entity-linking]]
+=== Requirements Class *EntityLinking*
+
+[requirements_class]
+.EntityLinking
+
+====
+[%metadata]
+identifier:: {identifier}/req-class/entity-linking
+obligation:: requirement
+subject:: Implementation
+inherit:: {identifier-sta}/req/datamodel
+requirement:: {identifier}/req/entity-linking/links
+requirement:: {identifier}/req/entity-linking/navigation
+requirement:: {identifier}/req/entity-linking/odata
+requirement:: {identifier}/req/entity-linking/registration
+====
+
+[[entity-linking-links]]
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/entity-linking/links
+
+The implementation SHALL accept and store each registered entity link, as defined in <<entity-linking-overview>> and registered as specified in <<entity-linking-registration>>, in the `properties` object of an entity of its source entity type. Each entity link that the implementation writes SHALL refer to an existing entity of `<TargetEntityType>`.
+
+The implementation SHALL store an entity link only as the member `<linkName>.<TargetEntityType>@iot.id`. When a client reads an entity, modifies it, and sends it back, the request can also contain, next to each entity link, the members that the implementation generated in its response. These are the navigation link `<linkName>.<TargetEntityType>@iot.navigationLink`, the expanded target entity `<linkName>.<TargetEntityType>`, and any other member whose name starts with `<linkName>.<TargetEntityType>@`. In every create or update request, the implementation SHALL remove these members before it stores the `properties` object.
+====
+
+[[entity-linking-navigation]]
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/entity-linking/navigation
+
+In each representation of an entity that contains an entity link, the implementation SHALL add, in the same JSON object as the entity link, a member named `<linkName>.<TargetEntityType>@iot.navigationLink` whose value is the absolute URL of the target entity.
+====
+
+.Example entity link with its navigation link
+====
+[source,json]
+----
+{
+  "@iot.id": 1101,
+  "name": "Air Temperature Min",
+  "properties": {
+    "role": "aggregate",
+    "aggregation_method": "MIN",
+    "aggregation_function": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/min",
+    "wasDerivedFrom.ObservedProperty@iot.id": 1100,
+    "wasDerivedFrom.ObservedProperty@iot.navigationLink": "https://example.org/v1.1/ObservedProperties(1100)"
+  }
+}
+----
+
+A client sends only the member `wasDerivedFrom.ObservedProperty@iot.id`. The implementation removes the other members before storing.
+====
+
+[[entity-linking-odata]]
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/entity-linking/odata
+
+The implementation SHALL support the use of the OData query options `$filter` and `$expand` on entity links. The name of the expanded entity is specified as `properties/<path>.<TargetEntityType>`, where `<path>` is the path of the entity link, as specified in <<entity-linking-overview>>.
+
+A request with `$expand=properties/<path>.<TargetEntityType>` SHALL return, in the same JSON object as the entity link, a member named `<linkName>.<TargetEntityType>` whose value is the representation of the target entity.
+
+A `$filter` expression that contains `properties/<path>.<TargetEntityType>/<property>` SHALL be evaluated as if `properties/<path>.<TargetEntityType>` were a navigation property to the target entity, as specified in <<OGC18-088>>. An entity whose `properties` object contains no entity link at `<path>` SHALL NOT match a comparison on that expression.
+====
+
+.Example `$expand` and `$filter` between base and derived `ObservedProperty` entities
+====
+The examples use the base `ObservedProperty` `1100` (Air Temperature) and its derived `ObservedProperty` entities `1101` (`min`) to `1105` (`count`), as specified in <<observed-properties>>. The base `ObservedProperty` links to each derived `ObservedProperty` through `derivations/<id>/derivation`. Each derived `ObservedProperty` links back to the base `ObservedProperty` through `wasDerivedFrom`.
+
+*From base to derived with `$expand`.* A client reads the base `ObservedProperty` and expands the derived `ObservedProperty` for `avg`:
+
+`GET /v1.1/ObservedProperties(1100)?$select=id,name,properties&$expand=properties/derivations/avg/derivation.ObservedProperty`
+
+The response contains, next to the entity link for `avg`, the member `derivation.ObservedProperty` with the derived `ObservedProperty` `1103`. The other members of `derivations` keep their entity link and navigation link only. The members of `derivations` for `max`, `stddev`, and `count` and the `aggregations` object are omitted here.
+
+[source,json]
+----
+{
+  "@iot.id": 1100,
+  "name": "Air Temperature",
+  "properties": {
+    "role": "base",
+    "derivations": {
+      "min": {
+        "derivation.ObservedProperty@iot.id": 1101,
+        "derivation.ObservedProperty@iot.navigationLink": "https://example.org/v1.1/ObservedProperties(1101)"
+      },
+      "avg": {
+        "derivation.ObservedProperty@iot.id": 1103,
+        "derivation.ObservedProperty@iot.navigationLink": "https://example.org/v1.1/ObservedProperties(1103)",
+        "derivation.ObservedProperty": {
+          "@iot.id": 1103,
+          "@iot.selfLink": "https://example.org/v1.1/ObservedProperties(1103)",
+          "name": "Air Temperature Avg",
+          "definition": "https://example.org/def/property/air-temperature-avg",
+          "description": "The mean air temperature over a given interval.",
+          "properties": {
+            "role": "aggregate",
+            "aggregation_method": "AVG",
+            "aggregation_function": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/avg",
+            "wasDerivedFrom.ObservedProperty@iot.id": 1100,
+            "wasDerivedFrom.ObservedProperty@iot.navigationLink": "https://example.org/v1.1/ObservedProperties(1100)"
+          }
+        }
+      }
+    }
+  }
+}
+----
+
+*From derived to base with `$expand`.* A client reads the derived `ObservedProperty` `1103` and expands its base `ObservedProperty`. The entity link is a member of the `properties` object itself, so the path is the link name:
+
+`GET /v1.1/ObservedProperties(1103)?$select=id,name,properties&$expand=properties/wasDerivedFrom.ObservedProperty`
+
+[source,json]
+----
+{
+  "@iot.id": 1103,
+  "name": "Air Temperature Avg",
+  "properties": {
+    "role": "aggregate",
+    "aggregation_method": "AVG",
+    "aggregation_function": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/avg",
+    "wasDerivedFrom.ObservedProperty@iot.id": 1100,
+    "wasDerivedFrom.ObservedProperty@iot.navigationLink": "https://example.org/v1.1/ObservedProperties(1100)",
+    "wasDerivedFrom.ObservedProperty": {
+      "@iot.id": 1100,
+      "@iot.selfLink": "https://example.org/v1.1/ObservedProperties(1100)",
+      "name": "Air Temperature",
+      "definition": "http://vocabs.lter-europe.net/EnvThes/22035",
+      "description": "The temperature of the atmosphere"
+    }
+  }
+}
+----
+
+The `properties` object of the expanded base `ObservedProperty` is omitted here.
+
+*Finding derived `ObservedProperty` entities with `$filter`.* Each request returns a collection of `ObservedProperty` entities:
+
+* `GET /v1.1/ObservedProperties?$filter=properties/wasDerivedFrom.ObservedProperty/id eq 1100` returns the derived `ObservedProperty` entities `1101` to `1105` of the base `ObservedProperty` `1100`.
+* `GET /v1.1/ObservedProperties?$filter=properties/wasDerivedFrom.ObservedProperty/id eq 1100 and properties/aggregation_method eq 'AVG'` returns only the derived `ObservedProperty` `1103`.
+* `GET /v1.1/ObservedProperties?$filter=properties/wasDerivedFrom.ObservedProperty/definition eq 'http://vocabs.lter-europe.net/EnvThes/22035'` returns the derived `ObservedProperty` entities of every base `ObservedProperty` with that `definition`, without knowing its `@iot.id`.
+
+*Finding the base `ObservedProperty` with `$filter`.* `GET /v1.1/ObservedProperties?$filter=properties/derivations/avg/derivation.ObservedProperty/id eq 1103` returns the base `ObservedProperty` `1100`, whose derived `ObservedProperty` for `avg` is `1103`. Derived `ObservedProperty` entities have no `derivations` member, so they do not match.
+
+*Combining both.* `GET /v1.1/ObservedProperties?$filter=properties/role eq 'aggregate' and properties/wasDerivedFrom.ObservedProperty/name eq 'Air Temperature'&$expand=properties/wasDerivedFrom.ObservedProperty` returns the derived `ObservedProperty` entities of the base `ObservedProperty` named `Air Temperature`, each with its base `ObservedProperty` expanded.
+====
+
+[[entity-linking-registration]]
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/entity-linking/registration
+
+The `conformance` array of `serverSettings` SHALL include `{identifier}/conf/entity-linking`.
+
+The implementation SHALL provide a JSON object with the name `{identifier}/conf/entity-linking` in the `serverSettings` object on the landing page. That object SHALL contain a property `registeredLinks` whose value is a JSON object. Each name in that object is the source entity type, followed by `/properties/`, followed by the path of a registered entity link, as specified in <<entity-linking-overview>>. Each value SHALL be a JSON object that contains a property `targetType` whose value is the name of the target entity type, and a property `description` whose value is a CharacterString.
+
+The `registeredLinks` object SHALL include every entity link that the implementation writes.
+====
+
+.Example `registeredLinks` object for base and derived `ObservedProperty` entities
+====
+
+[source,json]
+----
+{
+  "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/entity-linking": {
+    "registeredLinks": {
+      "ObservedProperty/properties/derivations/min/derivation": {
+        "targetType": "ObservedProperty",
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for min."
+      },
+      "ObservedProperty/properties/derivations/max/derivation": {
+        "targetType": "ObservedProperty",
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for max."
+      },
+      "ObservedProperty/properties/derivations/avg/derivation": {
+        "targetType": "ObservedProperty",
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for avg."
+      },
+      "ObservedProperty/properties/derivations/stddev/derivation": {
+        "targetType": "ObservedProperty",
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for stddev."
+      },
+      "ObservedProperty/properties/derivations/count/derivation": {
+        "targetType": "ObservedProperty",
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for count."
+      },
+      "ObservedProperty/properties/wasDerivedFrom": {
+        "targetType": "ObservedProperty",
+        "description": "Provenance link mapping back to the primary source or base ObservedProperty."
+      }
+    }
+  }
+}
+----
+====

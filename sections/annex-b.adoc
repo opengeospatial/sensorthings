@@ -1,18 +1,18 @@
 [appendix,obligation="informative"]
 [[annex-b]]
-== del:[DGGS] add:[Spatio-temporal Aggregations] Data Model (informative)
+== add:[Multi Resolution] Spatio-temporal Aggregations Data Model (informative)
 
 This appendix contains the Data Model UML diagrams at a larger scale for improved readability.
 
-=== del:[DGGS] add:[Spatio-temporal Aggregations] Data Model connected to `Datastream`
+=== add:[Multi Resolution] Spatio-temporal Aggregations Data Model connected to `Datastream`
 [[fig-dggs-datastream-entities]]
-.del:[DGGS] add:[Spatio-temporal Aggregations] 1.0 entities connected to Datastream
+.add:[Multi Resolution] Spatio-temporal Aggregations 1.0 entities connected to Datastream
 [.text-center]
-image::./figures/STADGGSSensingEntities.png[del:[DGGS] add:[Spatio-temporal Aggregations] 1.0 Entities connected to Datastream,scale=90%]
+image::./figures/STADGGSSensingEntities.png[Spatio-temporal Aggregations 1.0 Entities connected to Datastream,scale=90%]
 
 
-=== del:[DGGS] add:[Spatio-temporal Aggregations] Data Model connected to `MultiDatastream`
+=== add:[Multi Resolution] Spatio-temporal Aggregations Data Model connected to `MultiDatastream`
 [[fig-dggs-multidatastream-entities]]
-.del:[DGGS] add:[Spatio-temporal Aggregations] entities connected to MultiDatastream
+.add:[Multi Resolution] Spatio-temporal Aggregations entities connected to MultiDatastream
 [.text-center]
-image::./figures/STADGGSMultiDatastreamExtensionEntities.png[del:[DGGS] add:[Spatio-temporal Aggregations] 1.0 Entities connected to MultiDatastream,scale=90%]
+image::./figures/STADGGSMultiDatastreamExtensionEntities.png[Spatio-temporal Aggregations 1.0 Entities connected to MultiDatastream,scale=90%]

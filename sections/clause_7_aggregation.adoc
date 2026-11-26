@@ -1,13 +1,13 @@
 [[dggs-aggregation]]
-== del:[DGGS Aggregation Requirements]add:[Aggregation Requirements]
+== Aggregation Requirements
 
 === Overview
 
-The <<conformance_class_aggregation,Aggregation>> Conformance Class defines how an implementation calculates aggregate values from raw `Observation` entities del:[that are linked to a `Cell`] add:[of a `Datastream` that is linked to a `Cell`]. Aggregation is a SensorThings behaviour. This Standard does not specify a storage architecture, a database product, or an internal job scheduler.
+The <<conformance_class_aggregation,Aggregation>> Conformance Class defines how an implementation calculates aggregate values from raw `Observation` entities of a `Datastream` that is linked to a `Cell`. Aggregation is a SensorThings behaviour. This Standard does not specify a storage architecture, a database product, or an internal job scheduler.
 
-An implementation that claims this Conformance Class also conforms to the del:[MultiDatastream] add:[Datastream and MultiDatastream] Requirements Classes of <<OGC18-088>>.
+An implementation that claims this Conformance Class also conforms to the <<conformance_class_observed_properties,ObservedProperties>> and <<conformance_class_entity_linking,EntityLinking>> Conformance Classes of this Standard. If it publishes aggregates as `MultiDatastream` entities, it also conforms to the MultiDatastream Requirements Class of <<OGC18-088>>. The Datastream Requirements Class of <<OGC18-088>> is part of the Sensing data model, to which every implementation conforms through the <<conformance_class_core,Core>> Conformance Class.
 
-The implementation is configured with a set of aggregate intervals and with the zone levels at which each interval applies. When a raw observation del:[is linked to a cell] add:[is created in a `Datastream` that is linked to a cell], aggregation starts at that cell (the finest resolution in the request) and visits every parent up to the advertised `coarsestZoneLevel`. For each visited cell and each interval that applies at that zone level, the implementation calculates the aggregate functions advertised on the landing page from the raw observations that contribute to that cell, and publishes the result as an `Observation` of a del:[`MultiDatastream`] add:[`Datastream` or a `MultiDatastream`] that is linked to that `Cell`. add:[A `Datastream` aggregate has one derived `ObservedProperty` and a single `result`.] Each value in a `MultiDatastream` result is linked to the corresponding derived `ObservedProperty`, and that `ObservedProperty` is linked to the function definition advertised on the landing page. add:[A `Datastream` or `MultiDatastream` that is linked to a `Cell` has `observedArea` equal to the `boundary` of that `Cell`.]
+The implementation is configured with a set of aggregate intervals and with the zone levels at which each interval applies. Each interval is identified by an ISO 8601 duration and is aligned to UTC. When a raw observation is created in a `Datastream` that is linked to a cell, aggregation starts at that cell (the finest resolution in the request) and visits every parent up to the advertised `coarsestZoneLevel`. For each visited cell and each interval that applies at that zone level, the implementation calculates the aggregate functions advertised on the landing page from the raw observations that contribute to that cell, and publishes the result as an `Observation` of a `Datastream` or a `MultiDatastream` that is linked to that `Cell`. The implementation advertises which of the two forms it uses. A `Datastream` aggregate has one derived `ObservedProperty` and a single `result`. Each value in a `MultiDatastream` result is linked to the corresponding derived `ObservedProperty`, and that `ObservedProperty` is linked to the function definition advertised on the landing page. A aggregate stream that is linked to a `Cell` with a `boundary` has `observedArea` equal to the `boundary` of that `Cell`.
 
 NOTE: The Requirements Class in this section is part of the Conformance Class <<conformance_class_aggregation,Aggregation>>.
 
@@ -22,39 +22,53 @@ NOTE: The Requirements Class in this section is part of the Conformance Class <<
 identifier:: {identifier}/req-class/aggregation
 obligation:: requirement
 subject:: Implementation
-inherit:: {identifier-sta}/req/datastream
-inherit:: {identifier-sta}/req/multi-datastream
+inherit:: {identifier}/req-class/cell
+inherit:: {identifier}/req-class/observed-properties
+inherit:: {identifier}/req-class/entity-linking
 requirement:: {identifier}/req/aggregation/intervals
-requirement:: {identifier}/req/aggregation/landing-page-functions
-requirement:: {identifier}/req/aggregation/landing-page-entity-linking
+requirement:: {identifier}/req/aggregation/stream-type
 requirement:: {identifier}/req/aggregation/functions
+requirement:: {identifier}/req/aggregation/minimum-count
 requirement:: {identifier}/req/aggregation/traversal
-requirement:: {identifier}/req/aggregation/multidatastream
+requirement:: {identifier}/req/aggregation/streams
+requirement:: {identifier}/req/aggregation/publication
 requirement:: {identifier}/req/aggregation/consistency
 requirement:: {identifier}/req/aggregation/observed-area
 ====
 
-add:[Requirements <<aggregation-landing-page-functions>> and <<aggregation-landing-page-entity-linking>> advertise each aggregate function with a definition identifier and a well-accepted mathematical equation, and register the entity links that connect a base `ObservedProperty` to the derived `ObservedProperty` of each function.]
+An implementation publishes its aggregates either as `Datastream` or as `MultiDatastream` entities and advertises its choice as `aggregateStreamType`, as specified in `{identifier}/req/aggregation/stream-type`. The MultiDatastream Requirements Class of <<OGC18-088>> (`{identifier-sta}/req/multi-datastream`) is an additional prerequisite of this Requirements Class only for an implementation that advertises `MultiDatastream`. The Datastream Requirements Class of <<OGC18-088>> is not listed as a prerequisite, because every implementation conforms to it through the Sensing data model that the <<conformance_class_core,Core>> Conformance Class inherits.
 
-add:[The requirements to advertise the deployed grid system and `cellsBoundary` are specified in the <<system,System>> Requirements Class.]
+The aggregate functions, their definition identifiers and equations, and the entity links that connect a base `ObservedProperty` to the derived `ObservedProperty` of each function are specified in <<observed-properties-functions>> and <<observed-properties-registered-links>>. Entity links are specified in the <<entity-linking,EntityLinking>> Requirements Class.
 
-add:[The landing page is the resource at the root URI, as specified in <<OGC18-088>> §9.2.1. Extensions that need to expose additional server settings do so in a property of the `serverSettings` object. Following <<OGC22-022r2>>, this Standard names each such property with the URI of the Conformance Class that defines the settings: one JSON object per Conformance Class.]
+The requirements to advertise the deployed hierarchical grid system and `cellsMaterializationBoundary` are specified in the <<system,System>> Requirements Class.
 
-add:[The `conformance` array of `serverSettings` includes the Conformance Class URIs of this Standard that the implementation claims, as specified in <<OGC18-088>> §9.2.1.]
+The landing page is the resource at the root URI, as specified in <<OGC18-088>> §9.2.1. Extensions that need to expose additional server settings do so in a property of the `serverSettings` object. Following <<OGC22-022r2>>, this Standard names each such property with the URI of the Conformance Class that defines the settings: one JSON object per Conformance Class.
+
+The `conformance` array of `serverSettings` includes the Conformance Class URIs of this Standard that the implementation claims, as specified in <<OGC18-088>> §9.2.1.
 
 [requirement]
 ====
 [%metadata]
 identifier:: {identifier}/req/aggregation/intervals
 
-The implementation SHALL be configured with a non-empty set of aggregate intervals. Each interval SHALL be a duration or a calendar period (for example `1min`, `1hour`, `1day`, `1month`, `1year`).
+The implementation SHALL be configured with a non-empty set of aggregate intervals. Each interval SHALL be identified by an ISO 8601 duration (for example `PT1M`, `PT1H`, `P1D`, `P1M`, `P1Y`).
 
-The implementation SHALL be configured with the zone levels at which each interval applies. An interval MAY apply to one or more zone levels. A zone level MAY have del:[zero,] one, or many add:[temporal] intervals.
+Intervals SHALL be aligned to UTC:
+
+* An interval whose duration is shorter than one day SHALL divide one day without remainder. Its instances start at 00:00:00Z plus an integer multiple of that duration.
+* An instance of `P1D` starts at 00:00:00Z of a day.
+* An instance of `P1M` starts at 00:00:00Z on the first day of a calendar month.
+* An instance of `P1Y` starts at 00:00:00Z on 1 January.
+* Other durations of one day or longer SHALL NOT be used.
+
+Each instance of an interval is the half-open period from its start, inclusive, to the start of the next instance, exclusive. A raw observation belongs to the instance that contains its `phenomenonTime`. If `phenomenonTime` is a period, the start of that period is used.
+
+The implementation SHALL be configured with the zone levels at which each interval applies. An interval MAY apply to one or more zone levels. A zone level MAY have one, or many temporal intervals.
 
 The implementation SHALL provide a JSON object in the `serverSettings` object on the landing page (the root URI) with the name `{identifier}/conf/aggregation`. That object SHALL contain:
 
 * a property `intervals` whose value is a JSON array of the configured interval identifiers;
-* a property `zoneLevels` whose value is a JSON object. Each name is a zone level encoded as del:[a string.] add:[an integer.] Each value is a JSON array of the interval identifiers that apply at that zone level.
+* a property `zoneLevels` whose value is a JSON object. Each name is a zone level encoded as an integer. Each value is a JSON array of the interval identifiers that apply at that zone level.
 ====
 
 .Example interval configuration on the landing page
@@ -62,62 +76,144 @@ The implementation SHALL provide a JSON object in the `serverSettings` object on
 [source,json]
 ----
 {
-  "http://www.opengis.net/spec/sensorthings-dggs/1.0/conf/aggregation": {
-    "intervals": ["1min", "1hour", "1day", "1month", "1year"],
+  "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/aggregation": {
+    "intervals": ["PT1M", "PT1H", "P1D", "P1M", "P1Y"],
     "zoneLevels": {
-      "4": ["1month", "1year"],
-      "5": ["1month", "1year"],
-      "6": ["1day", "1month"],
-      "7": ["1hour", "1day"],
-      "8": ["1min", "1hour"],
-      "9": ["1min", "1hour"]
+      "4": ["P1M", "P1Y"],
+      "5": ["P1M", "P1Y"],
+      "6": ["P1D", "P1M"],
+      "7": ["PT1H", "P1D"],
+      "8": ["PT1M", "PT1H"],
+      "9": ["PT1M", "PT1H"]
     }
   }
 }
 ----
 ====
 
-[[aggregation-landing-page-functions]]
 [requirement]
 ====
 [%metadata]
-identifier:: {identifier}/req/aggregation/landing-page-functions
+identifier:: {identifier}/req/aggregation/stream-type
 
-The implementation SHALL provide a JSON object in the `serverSettings` object on the landing page (the root URI) with the name `{identifier}/conf/del:[observed-properties] add:[aggregation]`. That object SHALL contain a property `functions` whose value is a JSON array. The array SHALL contain one object for each of the aggregate functions `min`, `max`, `avg`, `stddev`, and `count`, in that order.
+The JSON object with the name `{identifier}/conf/aggregation` in the `serverSettings` object on the landing page SHALL contain a property `aggregateStreamType` whose value is the CharacterString `Datastream` or `MultiDatastream`.
 
-Each object in `functions` SHALL contain:
-
-* a property `id` whose value is the CharacterString `min`, `max`, `avg`, `stddev`, or `count`;
-* a property `definition` whose value is a URI that identifies that aggregate function;
-* a property `equation` whose value is a CharacterString that is a well-accepted mathematical equation for that function;
-* a property `method` whose value is a CharacterString that names the function (for example `MIN`, `MAX`, `AVG`, `STDDEV`, `COUNT`).
-
-The equations SHALL be:
-
-* `min`: the minimum of the contributing numeric results;
-* `max`: the maximum of the contributing numeric results;
-* `avg`: the arithmetic mean of the contributing numeric results;
-* `stddev`: the sample standard deviation of the contributing numeric results, or null if fewer than two results contribute;
-* `count`: the number of contributing raw observations.
-
-The `definition` URI of each function SHALL be the identifier that an `ObservedProperty` uses to link to that function, as specified in <<conformance_class_observed_properties,ObservedProperties>>.
+Every aggregate stream of the implementation SHALL be an entity of the advertised type. If the value is `MultiDatastream`, the implementation SHALL conform to the MultiDatastream Requirements Class of <<OGC18-088>> (`{identifier-sta}/req/multi-datastream`).
 ====
 
-[[aggregation-landing-page-entity-linking]]
 [requirement]
 ====
 [%metadata]
-identifier:: {identifier}/req/aggregation/landing-page-entity-linking
+identifier:: {identifier}/req/aggregation/functions
 
-The implementation SHALL implement entity linking as specified in https://github.com/INSIDE-information-systems/SensorThingsAPI/blob/master/EntityLinking/Linking.md[<<INSIDE-EntityLinking>>].
+For each visited cell and each applicable interval, the implementation SHALL calculate the aggregate functions advertised on the landing page as specified in <<observed-properties-functions>>, from the numeric raw observation results that contribute to that cell in that interval. The calculation of each function SHALL match the definition of that function in <<observed-properties-functions>>.
 
-The `conformance` array of `serverSettings` SHALL include `https://github.com/INSIDE-information-systems/SensorThingsAPI/blob/master/EntityLinking/Linking.md`.
+The raw observations that contribute to a cell in an interval instance are the observations that belong to that instance, of every `Datastream` that is linked to that cell or to a descendant of that cell and whose `ObservedProperty` is the base `ObservedProperty` of the aggregate. Observations of aggregate streams SHALL NOT contribute. Observations of `MultiDatastream` entities SHALL NOT contribute. Only observations whose `result` is numeric SHALL contribute.
 
-The implementation SHALL provide a JSON object in the `serverSettings` object on the landing page with that name. That object SHALL contain a property `registeredLinks` whose value is a JSON object that SHALL include the following entity links, each with `targetType` equal to `ObservedProperty`:
+NOTE: Each contributing raw observation has the same weight. A cell whose sensors report more often therefore has more influence on the aggregates of its parent. The functions `avg` and `stddev` are not meaningful for cyclic quantities such as wind direction. An implementation can advertise additional functions for such quantities, as specified in <<observed-properties-functions>>.
+====
 
-* `ObservedProperty/properties/derivations/derivation`: forward link from a base `ObservedProperty` to a derived aggregate `ObservedProperty`;
-* `ObservedProperty/properties/prov:wasDerivedFrom`: link from a derived `ObservedProperty` to the base `ObservedProperty`;
-* `ObservedProperty/properties/prov:qualifiedDerivation/prov:wasDerivedFrom`: provenance link from a derived `ObservedProperty` to the base `ObservedProperty`.
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/aggregation/minimum-count
+
+The JSON object with the name `{identifier}/conf/aggregation` MAY contain a property `minimumCount` whose value is a positive Integer.
+
+If `minimumCount` is advertised, the implementation SHALL NOT publish an aggregate `Observation` for a cell and an interval instance to which fewer than `minimumCount` raw observations contribute. If an aggregate `Observation` was published and the number of contributing raw observations later falls below `minimumCount`, the implementation SHALL delete that aggregate `Observation`.
+
+NOTE: A value of `minimumCount` greater than one prevents an aggregate from disclosing the value of a single raw observation.
+====
+
+[[aggregation-traversal]]
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/aggregation/traversal
+
+When a raw `Observation` is created, updated, or deleted in a `Datastream` that is linked to a `Cell`, the implementation SHALL calculate aggregates for that `Cell` and for every ancestor `Cell` obtained by following `Parent` until the advertised `coarsestZoneLevel`.
+
+Traversal SHALL start at the finest resolution (the `Cell` linked to the `Datastream`) and SHALL visit each parent in turn up to the coarsest resolution. For each visited cell, the implementation SHALL calculate the aggregate functions for every interval that applies at that cell's `zoneLevel`.
+
+When the implementation creates an aggregate `Datastream` or `MultiDatastream`, it SHALL instantiate every missing parent `Cell` from the zone level of the visited `Cell` up to the advertised `coarsestZoneLevel`. A missing parent `Cell` SHALL be instantiated only when its centroid is within the cells materialization boundary advertised as specified in <<cells-materialization-boundary>>. Traversal SHALL stop at the first ancestor whose centroid is not within that boundary. Coarser ancestors SHALL NOT be visited for that raw observation. Each instantiated parent SHALL be linked through the `Parent` association. A `Cell` whose `zoneLevel` is less than or equal to `coarsestZoneLevel` SHALL have no `Parent`.
+
+NOTE: Near the cells materialization boundary, the aggregates of coarse cells can therefore omit contributions from finer cells. An operator who needs complete coarse aggregates advertises a boundary with a margin. The parent of a zone is defined by the hierarchy of the grid system. For H3, a parent does not geometrically contain all of its children. Without the Aggregation Conformance Class, the implementation does not instantiate parent cells, and the `Parent` and `Children` of a `Cell` can be empty.
+====
+
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/aggregation/streams
+
+The implementation SHALL publish each aggregate as an `Observation` of a stream of the advertised `aggregateStreamType` that is linked to the visited `Cell`. There SHALL be one aggregate stream for each combination of `Cell`, base `ObservedProperty`, and interval and, for the `Datastream` form, aggregate function.
+
+Each aggregate stream SHALL have a `properties` object that contains:
+
+* a property `role` whose value is the CharacterString `aggregate`;
+* a property `interval` whose value is the identifier of the interval of that stream;
+* for the `Datastream` form, a property `function` whose value is the `id` of the aggregate function of that stream.
+
+A raw stream SHALL NOT have `properties.role` equal to `aggregate`.
+
+Each aggregate stream SHALL be associated with a `Thing` and a `Sensor` that the implementation manages. The `Sensor` describes the aggregation procedure. This Standard does not specify whether the implementation uses one `Thing` per `Cell` or one `Thing` for the whole service.
+
+Aggregate streams SHALL be created, updated, and deleted only by the implementation itself or by an administrator. A request from any other client that would create a stream with `properties.role` equal to `aggregate`, or that would update or delete an aggregate stream, SHALL be rejected with HTTP 403 Forbidden.
+
+A `Datastream` that publishes an aggregate SHALL have one derived `ObservedProperty`, the derived property of one advertised aggregate function, and a `Cell` association to the visited `Cell`. Each aggregate `Observation` of that `Datastream` SHALL have `result` equal to the value of that function.
+
+A `MultiDatastream` that publishes an aggregate SHALL:
+
+* have `observationType` equal to `http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_ComplexObservation`;
+* have a `multiObservationDataTypes` array with one entry for each advertised aggregate function, in the order of the advertised functions;
+* have an `ObservedProperties` array of derived `ObservedProperty` entities in the order of the advertised aggregate functions, as specified in `{identifier}/req/observed-properties/aggregate-streams`;
+* have a `unitOfMeasurements` array that matches that `ObservedProperties` array as specified in <<OGC18-088>> Req 42. The unit of `count` SHALL be unity, with `definition` `http://www.opengis.net/def/uom/OGC/1.0/unity`;
+* have a `Cell` association to the visited `Cell`.
+
+The unit of a `Datastream` aggregate of `count` SHALL be unity, with `definition` `http://www.opengis.net/def/uom/OGC/1.0/unity`. The unit of every other aggregate value SHALL be the unit of the contributing raw observations.
+
+Each aggregate `Observation` SHALL have `phenomenonTime` equal to the time period of the aggregate interval instance.
+
+An aggregate `Observation` of a `Datastream` SHALL have `result` equal to the value of the aggregate function of that `Datastream`.
+
+An aggregate `Observation` of a `MultiDatastream` SHALL have `result` equal to a JSON array of values in the same order as the advertised aggregate functions.
+
+NOTE: A client finds the aggregate streams of a cell and an interval with a filter, for example `Cells('891f8d7a49bffff')/Datastreams?$filter=properties/role eq 'aggregate' and properties/interval eq 'PT1H'`.
+====
+
+[[aggregation-publication]]
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/aggregation/publication
+
+The JSON object with the name `{identifier}/conf/aggregation` SHALL contain a property `maxPublicationDelay` whose value is an ISO 8601 duration.
+
+The implementation SHALL create the aggregate `Observation` of an interval instance no later than the end of that instance plus `maxPublicationDelay`. It MAY create that `Observation` earlier and update it until that time.
+
+When a raw observation that belongs to a past interval instance is created, or when a raw observation is updated or deleted, the implementation SHALL recalculate the affected aggregate `Observation` entities of every visited cell no later than `maxPublicationDelay` after that change. The same applies when a raw `Datastream` is deleted. If no raw observation contributes to an aggregate `Observation` any more, the implementation SHALL delete that aggregate `Observation`.
+====
+
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/aggregation/consistency
+
+The units of the raw `Datastreams` of a `Cell` are consistent as specified in `{identifier}/req/cell/consistency`.
+
+Datastreams that publish an aggregate of the same `Cell`, the same base `ObservedProperty`, and the same aggregate function SHALL use the same `ObservedProperty` and the same `unitOfMeasurement`, regardless of the aggregate interval.
+
+MultiDatastreams that publish aggregates of the same `Cell` and the same base `ObservedProperty` SHALL use the same `ObservedProperties` array, regardless of the aggregate interval.
+====
+
+[[req-aggregation-observed-area]]
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/aggregation/observed-area
+
+An aggregate stream that is linked to a `Cell` that has a `boundary` SHALL have `observedArea` equal to that `boundary`.
+
+NOTE: The `observedArea` of a raw `Datastream` or `MultiDatastream` remains as specified in <<OGC18-088>>.
 ====
 
 .Example `serverSettings` on the landing page
@@ -129,153 +225,82 @@ The implementation SHALL provide a JSON object in the `serverSettings` object on
     "http://www.opengis.net/spec/iot_sensing/1.1/req/datamodel",
     "http://www.opengis.net/spec/iot_sensing/1.1/req/resource-path/resource-path-to-entities",
     "http://www.opengis.net/spec/iot_sensing/1.1/req/request-data",
-    "http://www.opengis.net/spec/sensorthings-dggs/1.0/conf/core",
-    "http://www.opengis.net/spec/sensorthings-dggs/1.0/conf/aggregation",
-    "http://www.opengis.net/spec/sensorthings-dggs/1.0/conf/observed-properties",
-    "https://github.com/INSIDE-information-systems/SensorThingsAPI/blob/master/EntityLinking/Linking.md"
+    "http://www.opengis.net/spec/iot_sensing/1.1/req/multi-datastream",
+    "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/core",
+    "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/cell",
+    "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/entity-linking",
+    "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/observed-properties",
+    "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/aggregation"
   ],
-  "http://www.opengis.net/spec/sensorthings-dggs/1.0/conf/core": {
+  "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/core": {
     "gridSystem": "H3",
+    "gridSystemDefinition": "https://h3geo.org/docs/core-library/overview",
     "coarsestZoneLevel": 4,
     "finestZoneLevel": 15,
     "removeOrphanCells": false,
-    "cellsBoundary": {
+    "cellsMaterializationBoundary": {
       "encodingType": "application/geo+json",
       "boundary": {
         "type": "Polygon",
-        "coordinates": [[[8.0, 49.0], [9.0, 49.0], [9.0, 50.0], [8.0, 50.0], [8.0, 49.0]]]
+        "coordinates": [[[11.36, 48.06], [11.72, 48.06], [11.72, 48.25], [11.36, 48.25], [11.36, 48.06]]]
       }
     }
   },
-  "http://www.opengis.net/spec/sensorthings-dggs/1.0/conf/aggregation": {
-    "intervals": ["1min", "1hour", "1day", "1month", "1year"],
+  "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/aggregation": {
+    "aggregateStreamType": "MultiDatastream",
+    "intervals": ["PT1M", "PT1H", "P1D", "P1M", "P1Y"],
     "zoneLevels": {
-      "4": ["1month", "1year"],
-      "5": ["1month", "1year"],
-      "6": ["1day", "1month"],
-      "7": ["1hour", "1day"],
-      "8": ["1min", "1hour"],
-      "9": ["1min", "1hour"]
+      "4": ["P1M", "P1Y"],
+      "5": ["P1M", "P1Y"],
+      "6": ["P1D", "P1M"],
+      "7": ["PT1H", "P1D"],
+      "8": ["PT1M", "PT1H"],
+      "9": ["PT1M", "PT1H"]
     },
+    "maxPublicationDelay": "PT5M",
+    "minimumCount": 3
+  },
+  "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/observed-properties": {
     "functions": [
-      {
-        "id": "min",
-        "definition": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/min",
-        "equation": "min(x_1, ..., x_n)",
-        "method": "MIN"
-      },
-      {
-        "id": "max",
-        "definition": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/max",
-        "equation": "max(x_1, ..., x_n)",
-        "method": "MAX"
-      },
-      {
-        "id": "avg",
-        "definition": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/avg",
-        "equation": "(1/n) * sum(x_i)",
-        "method": "AVG"
-      },
-      {
-        "id": "stddev",
-        "definition": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/stddev",
-        "equation": "sqrt( 1/(n-1) * sum( (x_i - avg)^2 ) ) for n >= 2; null otherwise",
-        "method": "STDDEV"
-      },
-      {
-        "id": "count",
-        "definition": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/count",
-        "equation": "n",
-        "method": "COUNT"
-      }
+      { "id": "min", "definition": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/min", "equation": "min(x_1, ..., x_n)", "method": "MIN" },
+      { "id": "max", "definition": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/max", "equation": "max(x_1, ..., x_n)", "method": "MAX" },
+      { "id": "avg", "definition": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/avg", "equation": "(1/n) * sum(x_i)", "method": "AVG" },
+      { "id": "stddev", "definition": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/stddev", "equation": "sqrt( 1/(n-1) * sum( (x_i - avg)^2 ) ) for n >= 2; null otherwise", "method": "STDDEV" },
+      { "id": "count", "definition": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/count", "equation": "n", "method": "COUNT" }
     ]
   },
-  "https://github.com/INSIDE-information-systems/SensorThingsAPI/blob/master/EntityLinking/Linking.md": {
+  "http://www.opengis.net/spec/sensorthings-mrsta/1.0/conf/entity-linking": {
     "registeredLinks": {
-      "ObservedProperty/properties/derivations/derivation": {
+      "ObservedProperty/properties/derivations/min/derivation": {
         "targetType": "ObservedProperty",
-        "description": "Forward link mapping from a base variable to its statistical aggregations."
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for min."
       },
-      "ObservedProperty/properties/prov:wasDerivedFrom": {
+      "ObservedProperty/properties/derivations/max/derivation": {
         "targetType": "ObservedProperty",
-        "description": "Provenance link mapping back to the primary source or base ObservedProperty."
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for max."
       },
-      "ObservedProperty/properties/prov:qualifiedDerivation/prov:wasDerivedFrom": {
+      "ObservedProperty/properties/derivations/avg/derivation": {
         "targetType": "ObservedProperty",
-        "description": "Provenance link mapping back to the primary source or base ObservedProperty."
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for avg."
+      },
+      "ObservedProperty/properties/derivations/stddev/derivation": {
+        "targetType": "ObservedProperty",
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for stddev."
+      },
+      "ObservedProperty/properties/derivations/count/derivation": {
+        "targetType": "ObservedProperty",
+        "description": "Forward link from a base ObservedProperty to its derived aggregate ObservedProperty for count."
+      },
+      "ObservedProperty/properties/wasDerivedFrom": {
+        "targetType": "ObservedProperty",
+        "description": "Link from a derived aggregate ObservedProperty to its base ObservedProperty."
       }
     }
   }
 }
 ----
 
-`functions` is a property of the `{identifier}/conf/aggregation` object, the same object that advertises `intervals` and `zoneLevels`.
-====
-
-[requirement]
-====
-[%metadata]
-identifier:: {identifier}/req/aggregation/functions
-
-For each visited cell and each applicable interval, the implementation SHALL calculate the aggregate functions advertised on the landing page as specified in <<aggregation-landing-page-functions>>, from the numeric raw observation results that contribute to that cell in that interval. The calculation of each function SHALL match the advertised `equation` of that function.
-
-Raw observations that contribute to a cell are the observations del:[linked to that cell and the observations linked to any descendant of that cell] add:[of the `Datastreams` linked to that cell and of the `Datastreams` linked to any descendant of that cell] that fall in the interval. Only observations whose `result` is numeric SHALL contribute. del:[Observations that are not linked to a `Cell`, directly or through their `Datastream`, whose `Datastream` is not linked to a `Cell` SHALL NOT contribute.]
-====
-
-[requirement]
-====
-[%metadata]
-identifier:: {identifier}/req/aggregation/traversal
-
-When del:[a raw `Observation` is created or updated with a link to a `Cell`, or when ]a raw `Observation` is created or updated in a `Datastream` that is linked to a `Cell`, the implementation SHALL calculate aggregates for that `Cell` and for every ancestor `Cell` obtained by following `Parent` until the advertised `coarsestZoneLevel`.
-
-Traversal SHALL start at the finest resolution (the del:[linked `Cell`] add:[`Cell` linked to the `Datastream`]) and SHALL visit each parent in turn up to the coarsest resolution. For each visited cell, the implementation SHALL calculate the aggregate functions for every interval that applies at that cell's `zoneLevel`.
-
-del:[If a parent `Cell` does not yet exist, the implementation SHALL materialize it as specified in `{identifier}/req/cell-cud/parent-materialization` before publishing aggregates for that parent.] add:[When the implementation creates an aggregate `Datastream` or `MultiDatastream`, it SHALL follow <<materialize-parents>>. If a parent `Cell` does not yet exist, the implementation SHALL instantiate that parent, and only when that parent is spatially within the cells boundary advertised as specified in <<cells-boundary>>. Each instantiated parent SHALL be linked through the `Parent` association. A `Cell` whose `zoneLevel` is less than or equal to `coarsestZoneLevel` SHALL have no `Parent`.]
-====
-
-[requirement]
-====
-[%metadata]
-identifier:: {identifier}/req/aggregation/multidatastream
-
-The implementation SHALL publish each aggregate as an `Observation` of a del:[`MultiDatastream`] add:[`Datastream` or a `MultiDatastream`] that is linked to the visited `Cell`.
-
-add:[A `Datastream` that publishes an aggregate SHALL have one derived `ObservedProperty`, the derived property of one advertised aggregate function, and a `Cell` association to the visited `Cell`. Each aggregate `Observation` of that `Datastream` SHALL have `result` equal to the value of that function.]
-
-del:[That `MultiDatastream`] add:[A `MultiDatastream` that publishes an aggregate] SHALL:
-
-* have `observationType` equal to `http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_ComplexObservation`;
-* have an `ObservedProperties` array of derived `ObservedProperty` entities in the order of the advertised aggregate functions, as specified in `{identifier}/req/observed-properties/multidatastream`;
-* have a `unitOfMeasurements` array that matches that `ObservedProperties` array as specified in <<OGC18-088>> Req 42. The unit of `count` SHALL be unity;
-* have a `Cell` association to the visited `Cell`.
-
-Each aggregate `Observation` SHALL have `phenomenonTime` equal to the time period of the aggregate interval.
-
-add:[An aggregate `Observation` of a `Datastream` SHALL have `result` equal to the value of that `Datastream`'s aggregate function.]
-
-An aggregate `Observation` of a `MultiDatastream` SHALL have `result` equal to a JSON array of values in the same order as the advertised aggregate functions.
-====
-
-[requirement]
-====
-[%metadata]
-identifier:: {identifier}/req/aggregation/consistency
-
-Datastreams whose raw observations contribute to aggregates of the same `Cell` and the same base `ObservedProperty` SHALL use the same `unitOfMeasurement`.
-
-add:[Datastreams that publish an aggregate of the same `Cell`, the same base `ObservedProperty`, and the same aggregate function SHALL use the same `ObservedProperty` and the same `unitOfMeasurement`, regardless of the aggregate interval.]
-
-MultiDatastreams that publish aggregates of the same `Cell` and the same base `ObservedProperty` SHALL use the same `ObservedProperties` arraydel:[and the same `unitOfMeasurements` array], regardless of the aggregate interval.
-====
-
-[[req-aggregation-observed-area]]
-[requirement]
-====
-[%metadata]
-identifier:: {identifier}/req/aggregation/observed-area
-
-add:[A `Datastream` or a `MultiDatastream` that is linked to a `Cell` SHALL have `observedArea` equal to the `boundary` geometry of that `Cell`.]
+`aggregateStreamType`, `intervals`, `zoneLevels`, `maxPublicationDelay`, and `minimumCount` are properties of the `{identifier}/conf/aggregation` object. `functions` is a property of the `{identifier}/conf/observed-properties` object. `registeredLinks` is a property of the `{identifier}/conf/entity-linking` object.
 ====
 
 .Example aggregate `MultiDatastream` linked to a cell
@@ -284,8 +309,8 @@ add:[A `Datastream` or a `MultiDatastream` that is linked to a `Cell` SHALL have
 ----
 {
   "@iot.id": 42,
-  "name": "H3 891f8d7a49bffff 1hour aggregate",
-  "description": "Aggregated observations (min/max/avg/stddev/count) for H3 cell 891f8d7a49bffff at interval 1hour",
+  "name": "Air temperature, 891f8d7a49bffff, PT1H",
+  "description": "Aggregated observations (min/max/avg/stddev/count) for H3 cell 891f8d7a49bffff at interval PT1H",
   "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_ComplexObservation",
   "multiObservationDataTypes": [
     "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
@@ -299,84 +324,85 @@ add:[A `Datastream` or a `MultiDatastream` that is linked to a `Cell` SHALL have
     { "name": "degree Celsius", "symbol": "degC", "definition": "http://www.qudt.org/vocab/unit/DEG_C" },
     { "name": "degree Celsius", "symbol": "degC", "definition": "http://www.qudt.org/vocab/unit/DEG_C" },
     { "name": "degree Celsius", "symbol": "degC", "definition": "http://www.qudt.org/vocab/unit/DEG_C" },
-    { "name": "count", "symbol": "n", "definition": "http://www.opengis.net/def/uom/OGC/1.0/unity" }
+    { "name": "unity", "symbol": "1", "definition": "http://www.opengis.net/def/uom/OGC/1.0/unity" }
   ],
   "properties": {
-    "dggs.system": "H3",
-    "dggs.cell": "891f8d7a49bffff",
-    "dggs.interval": "1hour"
+    "role": "aggregate",
+    "interval": "PT1H"
   },
   "observedArea": {
     "type": "Polygon",
-    "coordinates": [[[8.68, 49.41], [8.69, 49.41], [8.69, 49.42], [8.68, 49.42], [8.68, 49.41]]]
+    "coordinates": [[[11.571542, 48.13802], [11.571701, 48.136289], [11.574135, 48.135604], [11.57641, 48.136651], [11.576252, 48.138382], [11.573818, 48.139067], [11.571542, 48.13802]]]
   },
   "Cell": { "@iot.id": "891f8d7a49bffff" },
+  "Thing": { "@iot.id": 900 },
+  "Sensor": { "@iot.id": 900 },
   "ObservedProperties": [
     {
       "@iot.id": 1101,
       "name": "Air Temperature Min",
-      "definition": "http://vocabs.lter-europe.net/EnvThes/21532",
+      "definition": "https://example.org/def/property/air-temperature-min",
       "description": "The lowest recorded air temperature over a given interval.",
       "properties": {
         "role": "aggregate",
         "aggregation_method": "MIN",
-        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/min",
-        "prov:wasDerivedFrom.ObservedProperty@iot.id": 1100
+        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/min",
+        "wasDerivedFrom.ObservedProperty@iot.id": 1100
       }
     },
     {
       "@iot.id": 1102,
       "name": "Air Temperature Max",
-      "definition": "http://www.opengis.net/def/property/sensorthings-dggs/1.0/air-temperature-max",
+      "definition": "https://example.org/def/property/air-temperature-max",
       "description": "The highest recorded air temperature over a given interval.",
       "properties": {
         "role": "aggregate",
         "aggregation_method": "MAX",
-        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/max",
-        "prov:wasDerivedFrom.ObservedProperty@iot.id": 1100
+        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/max",
+        "wasDerivedFrom.ObservedProperty@iot.id": 1100
       }
     },
     {
       "@iot.id": 1103,
       "name": "Air Temperature Avg",
-      "definition": "http://www.opengis.net/def/property/sensorthings-dggs/1.0/air-temperature-avg",
+      "definition": "https://example.org/def/property/air-temperature-avg",
       "description": "The arithmetic mean of the recorded air temperature over a given interval.",
       "properties": {
         "role": "aggregate",
         "aggregation_method": "AVG",
-        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/avg",
-        "prov:wasDerivedFrom.ObservedProperty@iot.id": 1100
+        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/avg",
+        "wasDerivedFrom.ObservedProperty@iot.id": 1100
       }
     },
     {
       "@iot.id": 1104,
       "name": "Air Temperature Stddev",
-      "definition": "http://www.opengis.net/def/property/sensorthings-dggs/1.0/air-temperature-stddev",
+      "definition": "https://example.org/def/property/air-temperature-stddev",
       "description": "The sample standard deviation of the recorded air temperature over a given interval.",
       "properties": {
         "role": "aggregate",
         "aggregation_method": "STDDEV",
-        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/stddev",
-        "prov:wasDerivedFrom.ObservedProperty@iot.id": 1100
+        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/stddev",
+        "wasDerivedFrom.ObservedProperty@iot.id": 1100
       }
     },
     {
       "@iot.id": 1105,
       "name": "Air Temperature Count",
-      "definition": "http://www.opengis.net/def/property/sensorthings-dggs/1.0/air-temperature-count",
+      "definition": "https://example.org/def/property/air-temperature-count",
       "description": "The number of air temperature readings in a given interval.",
       "properties": {
         "role": "aggregate",
         "aggregation_method": "COUNT",
-        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-dggs/1.0/count",
-        "prov:wasDerivedFrom.ObservedProperty@iot.id": 1100
+        "aggregation_function": "http://www.opengis.net/def/function/sensorthings-mrsta/1.0/count",
+        "wasDerivedFrom.ObservedProperty@iot.id": 1100
       }
     }
   ]
 }
 ----
 
-`observedArea` is the `boundary` of `Cell` `891f8d7a49bffff`.
+`observedArea` is the `boundary` of `Cell` `891f8d7a49bffff`. `properties.role` and `properties.interval` identify the stream as the `PT1H` aggregate. `Thing` `900` and `Sensor` `900` are managed by the implementation.
 
 `ObservedProperties` lists the derived properties in the order `min`, `max`, `avg`, `stddev`, `count`, the same order as `unitOfMeasurements` and `multiObservationDataTypes`. Each has `properties.role` `aggregate`. `aggregation_method` and `aggregation_function` are the `method` and `definition` of the advertised function at that position. Each is derived from the base `ObservedProperty` `@iot.id` `1100`.
 ====

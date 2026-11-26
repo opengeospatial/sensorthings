@@ -1,18 +1,16 @@
-= OGC SensorThings API Extension: del:[DGGS] add:[Spatio-temporal Aggregations] 1.0
+= OGC SensorThings API Extension: add:[Multi Resolution] Spatio-temporal Aggregations 1.0
 :doctype: standard
 :encoding: utf-8
 :lang: en
 :status: swg-draft
 :committee: technical
-:draft: 0.4
-:external-id: http://www.opengis.net/doc/is/sensorthings-dggs/1.0
+:draft: 0.5
+:external-id: http://www.opengis.net/doc/is/sensorthings-mrsta/1.0
 :docnumber: 26-057
-:received-date: 2026-08-19
-:issued-date: 2026-11-10
-:published-date: 2026-11-10
+:received-date: 2026-11-25
 :fullname: Andreas Matheus
 :docsubtype: Implementation
-:keywords: OGC Standard, API, SensorThings, DGGS, Cell, Aggregation, H3, Geohash, STAplus
+:keywords: OGC Standard, API, SensorThings, Grid, Grid System, Cell, Multi Resolution, Spatio-temporal Aggregation, H3, Geohash, STAplus
 :submitting-organizations: Secure Dimensions GmbH; Centre de Recerca Ecològica i Aplicacions Forestals (CREAF); Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.
 :mn-document-class: ogc
 :mn-output-extensions: html,pdf
@@ -21,7 +19,7 @@
 :pdf-uri: ./26-057.pdf
 :edition: 1.0
 
-:identifier: http://www.opengis.net/spec/sensorthings-dggs/1.0
+:identifier: http://www.opengis.net/spec/sensorthings-mrsta/1.0
 :identifier-sta: http://www.opengis.net/spec/iot_sensing/1.1
 :identifier-staplus: http://www.opengis.net/spec/sensorthings-staplus/1.0.1
 
@@ -36,13 +34,19 @@
 |system|{identifier}/req-class/system
 |cell-relations|{identifier}/req-class/cell-relations
 |grid-system|{identifier}/req/grid-system
-|cells-boundary|{identifier}/req/cells-boundary
-|materialize-parents|{identifier}/req/materialize-parents
+|cells-materialization-boundary|{identifier}/req/cells-materialization-boundary
+|cell-zones|{identifier}/req/cell/zones
 |cell-id-type|{identifier}/req/cell/id-type
+|zone-validation|{identifier}/req/cell-crud/zone-validation
 |cell-crud|{identifier}/req-class/cell-crud
-|del:[authentication]|del:[{identifier}/req-class/authentication]
-|aggregation-landing-page-functions|{identifier}/req/aggregation/landing-page-functions
-|aggregation-landing-page-entity-linking|{identifier}/req/aggregation/landing-page-entity-linking
+|observed-properties-functions|{identifier}/req/observed-properties/functions
+|observed-properties-registered-links|{identifier}/req/observed-properties/registered-links
+|entity-linking-links|{identifier}/req/entity-linking/links
+|entity-linking-navigation|{identifier}/req/entity-linking/navigation
+|entity-linking-registration|{identifier}/req/entity-linking/registration
+|aggregation-traversal|{identifier}/req/aggregation/traversal
+|aggregation-publication|{identifier}/req/aggregation/publication
+|entity-linking|{identifier}/req-class/entity-linking
 |observed-properties|{identifier}/req-class/observed-properties
 |aggregation|{identifier}/req-class/aggregation
 |staplus|{identifier}/req-class/staplus
@@ -68,9 +72,9 @@ include::sections/clause_6_informative_text.adoc[]
 include::sections/clause_7_entities.adoc[]
 include::sections/clause_7_cell_crud.adoc[]
 include::sections/clause_7_aggregation.adoc[]
+include::sections/clause_7_entity_linking.adoc[]
 include::sections/clause_7_observed_properties.adoc[]
 include::sections/clause_7_staplus.adoc[]
-include::sections/clause_7_auth.adoc[]
 
 ////
 add or remove annexes after "A" as necessary

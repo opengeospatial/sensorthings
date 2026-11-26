@@ -5,71 +5,101 @@
 
 The terms and definitions of <<OGC18-088>> apply. The following terms are added by this Standard.
 
-==== del:[C] add:[c]ell
+==== add:[hierarchical grid system]
 
-add:[DGGS spatial, spatio-temporal or temporal unit of geometry with dimension greater than 0, associated with a zone (<<OGC20-040r3>>).]
+add:[Hierarchical system partitions the surface of the Earth into zones at a sequence of zone levels, identifies each zone, and assigns to each zone, except at its coarsest zone level, one parent zone at the next coarser zone level.]
 
-del:[A] add:[In this OGC Standard, a] SensorThings add:[API] entity that represents one zone of the Discrete Global Grid System deployed by the implementation. del:[An `Observation`, a `Datastream`, or a `MultiDatastream` linked to a `Cell` is spatially grouped as belonging somewhere in that cell.] add:[The observations of a `Datastream` or a `MultiDatastream` linked to a `Cell` are spatially grouped as belonging somewhere in that cell.] The optional `Cell/boundary` property is the geometry of that zone.
+NOTE: add:[H3 and Geohash are examples of hierarchical grid systems. Hierarchical grid systems of this kind are also known as discrete global grid systems. The requirements on the hierarchical grid system deployed by an implementation are specified in <<cell-zones>>.]
+
+==== add:[zone]
+
+add:[Area of the surface of the Earth that the hierarchical grid system identifies at one zone level.]
+
+==== add:[zone centroid]
+
+add:[Point that the specification of the hierarchical grid system defines as the centre of a zone.]
+
+==== cell
+
+del:[DGGS spatial, spatio-temporal or temporal unit of geometry with dimension greater than 0, associated with a zone (OGC 20-040r3).]
+
+del:[In this OGC Standard, a] add:[A] SensorThings API entity that represents one zone of the del:[Discrete Global Grid System] add:[hierarchical grid system] deployed by the implementation. The observations of a `Datastream` or a `MultiDatastream` linked to a `Cell` are spatially grouped as belonging somewhere in that cell. The optional `Cell/boundary` property is the geometry of that zone.
 
 ==== zone identifier
 
-add:[DGGS numerical order of a discrete global grid in the tessellation sequence (<<OGC20-040r3>>).]
+del:[DGGS numerical order of a discrete global grid in the tessellation sequence (OGC 20-040r3).]
 
-del:[The] ad:[In this OGC Sandard, the] string representation of a DGGS zone identifier in the deployed grid system, stored as `Cell/zoneId`. The value is identical to `Cell/@iot.id`.
+add:[Identifier that the hierarchical grid system assigns to one zone. Its canonical string representation is stored as `Cell/zoneId`.] del:[String representation of a DGGS zone identifier in the deployed grid system, stored as `Cell/zoneId`.] The value is identical to `Cell/@iot.id`.
 
 ==== zone level
 
-The hierarchical resolution of a zone in the deployed grid system, stored as `Cell/zoneLevel`. A smaller zone level is a coarser (larger) zone. A larger zone level is a finer (smaller) zone.
+The hierarchical resolution of a zone in the deployed add:[hierarchical] grid system, stored as `Cell/zoneLevel`. A smaller zone level is a coarser (larger) zone. A larger zone level is a finer (smaller) zone.
+
+NOTE: add:[The hierarchical grid system numbers its zone levels with integers, for example the resolution of an H3 index or the length of a Geohash. In other specifications, the zone level is also called refinement level or resolution.]
 
 ==== boundary
 
-The geometry of one DGGS zone, stored as `Cell/boundary`. The encoding follows the same rules as `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>. add:[`Cell/boundary` is the geometry of that zone. It is not the area within which the implementation materializes cells.]
+The geometry of one del:[DGGS] zone, stored as `Cell/boundary`. The encoding follows the same rules as `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>. `Cell/boundary` is the geometry of that zone. It is not the area within which the implementation materializes cells.
 
 ==== encodingType
 
 The encoding type of `Cell/boundary`. The value is a media type as used for `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>. If `boundary` is present, `encodingType` is present.
 
-==== del:[cell-create boundary] add:[cells boundary]
+==== cells materialization boundary
 
-The Polygon or MultiPolygon advertised on the landing page as del:[`cellCreateBoundary`] add:[`cellsBoundary`]. del:[It defines the area within which a `Cell` can be created.] add:[It defines the area within which the implementation materializes `Cell` entities. It is used to prevent flooding of the database with too many cells.] A simple polygon or a multi-polygon with holes is permitted.
-
-==== add:[discrete global grid system (DGGS)]
-
-add:[Integrated system comprising a hierarchy of discrete global grids , spatio-temporal referencing  by zonal identifiers. (<<OGC20-040r3>>).]
+The Polygon or MultiPolygon advertised on the landing page as `cellsMaterializationBoundary`. It defines the area within which the implementation materializes `Cell` entities. It is used to prevent flooding of the database with too many cells. A simple polygon or a multi-polygon with holes is permitted. add:[A zone is within the cells materialization boundary when its centroid lies within that Polygon or MultiPolygon.]
 
 ==== parent cell
 
-add:[DGGS cell in a higher refinement level of discrete global grid with immediate descendants (<<OGC20-040r3>>).]
+del:[DGGS cell in a higher refinement level of discrete global grid with immediate descendants (OGC 20-040r3).]
 
-The unique coarser zone that contains del:[a] add:[the center point of the] given zone at the next coarser zone level of the same grid system.
+The del:[unique coarser zone that contains the center point of the given zone] add:[cell of the zone that the hierarchical grid system assigns as parent to the zone of the given cell] at the next coarser zone level of the same add:[hierarchical] grid system.
 
-==== add:[child cell]
+NOTE: add:[The parent is defined by the hierarchy of the grid system. For H3, a parent does not geometrically contain all of its children. For Geohash, the parent is the identifier without its last character, and it contains its children.]
 
-add:[Descendant of a parent cell.]
+==== child cell
 
-==== add:[orphan cell]
+del:[Descendant of a parent cell.] add:[Cell at the next finer zone level whose parent cell is the given cell.]
 
-add:[Is a `Cell` whose last linked `Datastream` or `MultiDatastream` has been removed, so that no `Datastream` and no `MultiDatastream` is linked to it.]
+==== add:[descendant cell]
+
+add:[Child cell of the given cell, or child cell of a descendant cell of the given cell.]
+
+==== orphan cell
+
+del:[Is a] `Cell` whose last linked `Datastream` or `MultiDatastream` has been removed, so that no `Datastream` and no `MultiDatastream` is linked to it.
 
 ==== coarsest zone level
 
-The lowest zone level at which the implementation materializes cells and, if the <<conformance_class_aggregation,Aggregation>> Conformance Class is claimed, at which materializing of parent cells and aggregation stops. Advertised as `coarsestZoneLevel` on the landing page. add:[Creating an aggregate `Datastream` or `MultiDatastream` also instantiates missing parent cells up to this level. A client reference that materializes a `Cell` does not materialize parent cells.]
+The lowest zone level at which the implementation materializes cells and, if the <<conformance_class_aggregation,Aggregation>> Conformance Class is claimed, at which materializing of parent cells and aggregation stops. Advertised as `coarsestZoneLevel` on the landing page. Creating an aggregate `Datastream` or `MultiDatastream` also instantiates missing parent cells up to this level. del:[A client reference that materializes a `Cell` does not materialize parent cells.]
 
 ==== finest zone level
 
 The highest zone level at which the implementation materializes cells. Advertised as `finestZoneLevel` on the landing page. A larger zone level is a finer (smaller) zone.
 
-==== aggregate add:[temporal] interval
+==== aggregate temporal interval
 
-A configured duration or calendar period over which raw observation results del:[that are linked to a cell] add:[of the `Datastreams` that are linked to a cell] are summarized (for example one minute, one hour, one day, one month, or one year).
+A configured duration or calendar period over which raw observation results of the `Datastreams` that are linked to a cell are summarized (for example one minute, one hour, one day, one month, or one year). add:[It is identified by an ISO 8601 duration (for example `PT1M`, `PT1H`, `P1D`, `P1M`, or `P1Y`) and aligned to UTC.]
 
 ==== aggregate observation
 
-An `Observation` whose result is calculated from raw observation results del:[that are linked to a cell] add:[of the `Datastreams` that are linked to a cell or a child cell], for one aggregate add:[temporal] interval and one set of aggregate functions. An aggregate observation is published on a del:[`MultiDatastream`] add:[`Datastream` or a `MultiDatastream`] that is linked to the `Cell`.
+An `Observation` whose result is calculated from raw observation results of the `Datastreams` that are linked to a cell or a child cell, for one aggregate temporal interval and one set of aggregate functions. An aggregate observation is published on a `Datastream` or a `MultiDatastream` that is linked to the `Cell`.
 
 ==== aggregate function
 
-A well-accepted mathematical function that is calculated from the numeric raw observation results that contribute to a cell in an aggregate add:[temporal] interval. This Standard advertises `min`, `max`, `avg`, `stddev`, and `count` on the landing page, each with a definition identifier and an equation.
+A well-accepted mathematical function that is calculated from the numeric raw observation results that contribute to a cell in an aggregate temporal interval. This Standard advertises `min`, `max`, `avg`, `stddev`, and `count` on the landing page, each with a definition identifier and an equation. add:[An implementation may advertise additional functions after those five.]
+
+==== add:[raw observation]
+
+add:[An `Observation` of a `Datastream` that is not an aggregate stream.]
+
+==== add:[aggregate stream]
+
+add:[A `Datastream` or `MultiDatastream` that the implementation creates to publish aggregate observations. Its `properties.role` is `aggregate`.]
+
+==== add:[administrator]
+
+add:[A privileged role defined by the implementation, outside the scope of this Standard, that may create, update, or delete entities managed by the implementation.]
 
 ==== base ObservedProperty
 
@@ -85,9 +115,8 @@ An `ObservedProperty` of one aggregate function applied to a base `ObservedPrope
 API:: Application Programming Interface
 CRUD:: Create Read Update Delete
 CUD:: Create Update Delete
-DGGS:: Discrete Global Grid System
 H3:: Hexagonal Hierarchical Geospatial Indexing System
-MQTT:: Message Queuing Telemetry Transport
 O&M:: Observations and Measurements
 STA:: SensorThings API
 UoM:: Unit of Measurement
+UTC:: Coordinated Universal Time

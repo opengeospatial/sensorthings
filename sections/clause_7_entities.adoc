@@ -1,7 +1,7 @@
 [[dggs-entities]]
-== del:[DGGS Entity Type Requirements]add:[Core Requirements]
+== Core Requirements
 
-`Cell` is the entity type of the <<conformance_class_core,Core>> Conformance Class. This clause also defines the additional direct relations from del:[`Observation`, `Datastream`, and `MultiDatastream`] add:[`Datastream` and `MultiDatastream`] that this Standard adds. The SensorThings entity types of <<OGC18-088>> remain as defined in that Standard.
+`Cell` is the entity type of the <<conformance_class_core,Core>> Conformance Class. This clause also defines the additional direct relations from `Datastream` and `MultiDatastream` that this Standard adds. The SensorThings entity types of <<OGC18-088>> remain as defined in that Standard.
 
 NOTE: Please be aware that all of the Requirements Classes in this section are part of the Conformance Class <<conformance_class_core,Core>>.
 
@@ -31,19 +31,21 @@ Each `Cell` entity SHALL have the common control information defined in <<OGC18-
 [[cell]]
 === Requirements Class *Cell*
 
-The `Cell` entity represents one zone of the Discrete Global Grid System deployed by the implementation. It is used to spatially group observations: del:[an `Observation`, a `Datastream`, or a `MultiDatastream` linked to a `Cell` belongs somewhere in that cell.] add:[the observations of a `Datastream` or a `MultiDatastream` linked to a `Cell` belong somewhere in that cell.]
+The `Cell` entity represents one zone of the hierarchical grid system deployed by the implementation. It is used to spatially group observations: the observations of a `Datastream` or a `MultiDatastream` linked to a `Cell` belong somewhere in that cell.
 
-The `zoneId` property is the string representation of the cell identifier in the deployed grid system. It is identical to `@iot.id`. For H3, `zoneId` is the hexadecimal H3 index. For Geohash, `zoneId` is the geohash string.
+This Standard does not depend on a particular specification of hierarchical grid systems. Instead, <<cell-zones>> states what the specification of the deployed hierarchical grid system defines: integer zone levels, zones that partition the surface of the Earth at each zone level, a unique identifier with a canonical string form for each zone, the zone level and the parent of each zone, and the centroid and geometry of each zone. The `Cell` entities of the implementation follow that specification, so that the same `@iot.id` always denotes the same zone. H3 and Geohash are examples of hierarchical grid systems whose specifications define these elements. The specification is identified on the landing page by `gridSystemDefinition`, as specified in <<grid-system>>.
+
+The `zoneId` property is the string representation of the cell identifier in the deployed hierarchical grid system. It is identical to `@iot.id`. For H3, `zoneId` is the lower-case hexadecimal H3 index. For Geohash, `zoneId` is the lower-case geohash string.
 
 The `@iot.id` of a `Cell` is a CharacterString, encoded as a JSON string. That encoding ensures that a JavaScript client can parse the identifier without issues that BigInt indexes would cause.
 
-The `system` property identifies the deployed grid system. Its value is the `gridSystem` value advertised on the landing page as specified in <<grid-system>>.
+The `system` property identifies the deployed hierarchical grid system. Its value is the `gridSystem` value advertised on the landing page as specified in <<grid-system>>.
 
-The `zoneLevel` property is the hierarchical add:[level of] resolution of the zone. A smaller value is a coarser zone. A larger value is a finer zone. `zoneLevel` is optional because some grid systems encode the level in the identifier.
+The `zoneLevel` property is the hierarchical level of resolution of the zone. A smaller value is a coarser zone. A larger value is a finer zone. `zoneLevel` is optional because some hierarchical grid systems encode the level in the identifier.
 
-The `boundary` property is the geometry of the DGGS zone. It uses the same encoding rules as `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>. The `encodingType` property indicates the encoding of `boundary`. If `boundary` is present, `encodingType` is present.
+The `boundary` property is the geometry of the zone. It uses the same encoding rules as `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>. The `encodingType` property indicates the encoding of `boundary`. If `boundary` is present, `encodingType` is present.
 
-add:[The implementation may delete an orphan `Cell`. Whether the implementation does so is advertised as `removeOrphanCells` on the landing page.]
+The implementation may delete an orphan `Cell`. Whether the implementation does so is advertised as `removeOrphanCells` on the landing page.
 
 [requirements_class]
 .Cell
@@ -54,11 +56,30 @@ identifier:: {identifier}/req-class/cell
 obligation:: requirement
 subject:: Implementation
 inherit:: {identifier}/req-class/entity-control-information
+requirement:: {identifier}/req/cell/zones
 requirement:: {identifier}/req/cell/properties
 requirement:: {identifier}/req/cell/id-type
 requirement:: {identifier}/req/cell/relations
 requirement:: {identifier}/req/cell/consistency
 requirement:: {identifier}/req/cell/remove-orphan-cells
+====
+
+[[cell-zones]]
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/cell/zones
+
+The hierarchical grid system deployed by the implementation SHALL be specified in a publicly available document. That document is identified by the advertised `gridSystemDefinition`, as specified in <<grid-system>>. It SHALL define:
+
+* a sequence of zone levels numbered with consecutive integers, in which a larger number denotes a finer zone level;
+* for each zone level, a set of zones that partition the surface of the Earth without gaps and without overlaps;
+* for each zone, an identifier that is unique within the hierarchical grid system across all zone levels, and the canonical string representation of that identifier;
+* how the zone level of a zone is determined from its identifier;
+* for each zone at a zone level other than the coarsest zone level of the hierarchical grid system, exactly one parent zone at the next coarser zone level, and how the identifier of that parent is determined from the identifier of the zone;
+* for each zone, a zone centroid and a geometry, and how both are determined from the identifier of the zone.
+
+The `zoneId` of each `Cell` SHALL be the canonical string representation of the identifier of its zone. The `zoneLevel`, when present, SHALL be the zone level of that zone. The `boundary`, when present, SHALL be the geometry of that zone. The `Parent` of a `Cell`, when present, SHALL be the `Cell` of the parent zone of its zone.
 ====
 
 [requirement]
@@ -76,22 +97,22 @@ Each `Cell` entity SHALL have the mandatory properties and MAY have the optional
 |Name |Definition |Data type |Cardinality and use
 
 |zoneId
-|The string representation of the DGGS zone identifier. The value is identical to `@iot.id`
+|The string representation of the zone identifier. The value is identical to `@iot.id`
 |CharacterString
 |One (mandatory)
 
 |zoneLevel
-|The hierarchical add:[level of] resolution of the zone in the deployed grid system. A smaller value is coarser
+|The hierarchical level of resolution of the zone in the deployed hierarchical grid system. A smaller value is coarser
 |Integer
 |Zero or One (optional)
 
 |system
-|The identifier of the deployed add:[discrete global] grid system. The value is identical to the `gridSystem` advertised on the landing page
+|The identifier of the deployed hierarchical grid system. The value is identical to the `gridSystem` advertised on the landing page
 |CharacterString
 |One (mandatory)
 
 |boundary
-|The geometry of the DGGS zone. The encoding follows the same rules as `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>
+|The geometry of the zone. The encoding follows the same rules as `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>>
 |Any
 |Zero or One (optional)
 
@@ -113,9 +134,11 @@ Each `Cell` entity SHALL have the mandatory properties and MAY have the optional
 [%metadata]
 identifier:: {identifier}/req/cell/id-type
 
-The `@iot.id` of a `Cell` SHALL be of type CharacterString. In the JSON encoding, `@iot.id` SHALL be a JSON string, not a JSON number. This requirement ensures that a JavaScript client can parse the identifier without del:[loss of precision] add:[the nedd to support BigInteger].
+The `@iot.id` of a `Cell` SHALL be of type CharacterString. In the JSON encoding, `@iot.id` SHALL be a JSON string, not a JSON number. This requirement ensures that a JavaScript client can parse the identifier without the need to support BigInteger.
 
 The `zoneId` of a `Cell` SHALL be identical to `@iot.id`.
+
+The `zoneId` of a `Cell` SHALL be in the canonical form of the deployed hierarchical grid system. For H3, the canonical form is the 15-character lower-case hexadecimal index. For Geohash, the canonical form is the lower-case geohash string. For another hierarchical grid system, the canonical form is the form that the hierarchical grid system specification defines; where it defines none, the implementation documents the form in `gridSystemDefinition`.
 ====
 
 [requirement]
@@ -123,7 +146,7 @@ The `zoneId` of a `Cell` SHALL be identical to `@iot.id`.
 [%metadata]
 identifier:: {identifier}/req/cell/relations
 
-An implementation SHALL allow each `Cell` to have direct associations to other entity types listed in <<tab-relations-from-cell>> and <<tab-relations-to-cell>>.
+An implementation SHALL allow each `Cell` to have direct associations to other entity types listed in <<tab-relations-from-cell>>.
 ====
 
 [[tab-relations-from-cell]]
@@ -153,43 +176,16 @@ An implementation SHALL allow each `Cell` to have direct associations to other e
 |A `Cell` has zero-to-many `MultiDatastreams`. This relation applies if the implementation conforms to the MultiDatastream Requirements Class of <<OGC18-088>>.
 |===
 
-[[tab-relations-to-cell]]
-.Direct relation from a SensorThings entity type to `Cell`
-[cols="25a,25a,20a,30a"]
-|===
-|Relation name| Source Entity type |Cardinality |Description
-
-|Cell
-|Datastream
-|Zero or One
-|A `Datastream` has zero-to-one `Cell`.
-
-|Cell
-|MultiDatastream
-|Zero or One
-|A `MultiDatastream` has zero-to-one `Cell`. This relation applies if the implementation conforms to the MultiDatastream Requirements Class of <<OGC18-088>>.
-
-|Parent
-|Cell
-|Zero or One
-|A child `Cell` has zero-to-one parent `Cell`.
-
-|Children
-|Cell
-|Zero to Many
-|A parent `Cell` has zero-to-many child `Cells`.
-|===
-
 [requirement]
 ====
 [%metadata]
 identifier:: {identifier}/req/cell/consistency
 
-Datastreams that are linked to the same `Cell` and that observe the same `ObservedProperty` SHALL use the same `unitOfMeasurement`.
+Datastreams that are linked to the same `Cell` and that observe the same `ObservedProperty` SHALL use the same `unitOfMeasurement`. Two units are the same when their `definition` values are identical.
 
-add:[Datastreams that publish an aggregate of the same `Cell`, the same base `ObservedProperty`, and the same aggregate function SHALL use the same `ObservedProperty` and the same `unitOfMeasurement`.]
+A request that would link a `Datastream` to a `Cell` to which another `Datastream` with the same `ObservedProperty` but a different `unitOfMeasurement/definition` is linked SHALL be rejected with HTTP 400 Bad Request.
 
-MultiDatastreams that are linked to the same `Cell` and that represent the same aggregate of the same base `ObservedProperty` SHALL use the same `ObservedProperties` arraydel:[ and the same `unitOfMeasurements` array].
+NOTE: Contributors to a cell agree on one unit per `ObservedProperty`, for example by using the units advertised by the operator. The consistency of aggregate streams is specified in the Aggregation Requirements Class.
 ====
 
 [[req-cell-remove-orphan-cells]]
@@ -198,9 +194,9 @@ MultiDatastreams that are linked to the same `Cell` and that represent the same 
 [%metadata]
 identifier:: {identifier}/req/cell/remove-orphan-cells
 
-add:[The JSON object with the name `{identifier}/conf/core` in the `serverSettings` object on the landing page (the root URI) SHALL contain a property `removeOrphanCells` whose value is a Boolean.]
+The JSON object with the name `{identifier}/conf/core` in the `serverSettings` object on the landing page (the root URI) SHALL contain a property `removeOrphanCells` whose value is a Boolean.
 
-add:[If `removeOrphanCells` is `true`, the implementation SHALL delete an orphan `Cell`. If `removeOrphanCells` is `false`, the implementation SHALL NOT delete a `Cell` on the ground that it is an orphan.]
+If `removeOrphanCells` is `true`, the implementation SHALL delete an orphan `Cell`. If `removeOrphanCells` is `false`, the implementation SHALL NOT delete a `Cell` on the ground that it is an orphan.
 ====
 
 .Example `Cell` entity
@@ -220,21 +216,23 @@ add:[If `removeOrphanCells` is `true`, the implementation SHALL delete an orphan
   "encodingType": "application/geo+json",
   "boundary": {
     "type": "Polygon",
-    "coordinates": [[[8.68, 49.41], [8.69, 49.41], [8.69, 49.42], [8.68, 49.42], [8.68, 49.41]]]
+    "coordinates": [[[11.571542, 48.13802], [11.571701, 48.136289], [11.574135, 48.135604], [11.57641, 48.136651], [11.576252, 48.138382], [11.573818, 48.139067], [11.571542, 48.13802]]]
   }
 }
 ----
 ====
 
 [[cell-relations]]
-=== Requirements Class *del:[Observation, Datastream and MultiDatastream relations]add:[Datastream and MultiDatastream relations]*
+=== Requirements Class *Datastream and MultiDatastream relations*
 
-This Standard extends the SensorThings del:[`Observation` and `Datastream` entities] add:[`Datastream` entity], and the `MultiDatastream` entity of <<OGC18-088>> Clause 12, with the navigation properties defined in del:[the table "Direct relation from an `Observation` entity to `Cell`", <<tab-relations-datastream-dggs>>,] add:[<<tab-relations-datastream-dggs>>] and <<tab-relations-multidatastream-dggs>>. The relations defined in <<OGC18-088>> remain in force.
+This Standard extends the SensorThings `Datastream` entity, and the `MultiDatastream` entity of <<OGC18-088>> Clause 12, with the navigation properties defined in <<tab-relations-datastream-dggs>> and <<tab-relations-multidatastream-dggs>>. The relations defined in <<OGC18-088>> remain in force.
 
-add:[This Standard does not add a `Cell` association to the `Observation` entity. The `Cell` of an `Observation` is the `Cell` of its `Datastream` or `MultiDatastream` and is reached by navigation, for example `Observations(1)/Datastream/Cell`. The observations of a `Cell` are reached through its streams, for example `Cells('891f8d7a49bffff')/Datastreams?$expand=Observations`.]
+This Standard does not add a `Cell` association to the `Observation` entity. The `Cell` of an `Observation` is the `Cell` of its `Datastream` or `MultiDatastream` and is reached by navigation, for example `Observations(1)/Datastream/Cell`. The observations of a `Cell` are reached through its streams, for example `Cells('891f8d7a49bffff')/Datastreams?$expand=Observations`.
+
+An implementation should check that the geometry of the `FeatureOfInterest` of an `Observation`, when that geometry is a Point, lies within the `boundary` of the `Cell` of its `Datastream` or `MultiDatastream`, when that `Cell` has a `boundary`. Such a check prevents aggregates that combine observations from outside the cell. An implementation that performs the check rejects a non-matching `Observation` with HTTP 400 Bad Request.
 
 [requirements_class]
-.del:[Observation, Datastream and MultiDatastream relations]add:[Datastream and MultiDatastream relations]
+.Datastream and MultiDatastream relations
 
 ====
 [%metadata]
@@ -246,7 +244,6 @@ requirement:: {identifier}/req/datastream/relations
 requirement:: {identifier}/req/multidatastream/relations
 ====
 
-del:[Requirement `{identifier}/req/observation/relations`: An implementation SHALL allow each `Observation` to have the direct association `Cell` (entity type `Cell`, cardinality Zero or One). An `Observation` has zero-to-one `Cell`. The observation belongs somewhere in that cell.]
 
 [requirement]
 ====
@@ -291,7 +288,7 @@ If the implementation conforms to the MultiDatastream Requirements Class of <<OG
 [[system]]
 === Requirements Class *System*
 
-add:[The System Requirements Class requires the implementation to advertise the deployed grid system and `cellsBoundary` in the `{identifier}/conf/core` JSON object of `serverSettings` on the landing page.]
+The System Requirements Class requires the implementation to advertise the deployed hierarchical grid system and `cellsMaterializationBoundary` in the `{identifier}/conf/core` JSON object of `serverSettings` on the landing page.
 
 [requirements_class]
 .System
@@ -303,8 +300,7 @@ obligation:: requirement
 subject:: Implementation
 inherit:: http://www.opengis.net/spec/iot_sensing/1.1/req/resource-path
 requirement:: {identifier}/req/grid-system
-requirement:: {identifier}/req/cells-boundary
-requirement:: {identifier}/req/materialize-parents
+requirement:: {identifier}/req/cells-materialization-boundary
 ====
 
 [[grid-system]]
@@ -313,10 +309,11 @@ requirement:: {identifier}/req/materialize-parents
 [%metadata]
 identifier:: {identifier}/req/grid-system
 
-The implementation SHALL del:[provide] add:[include] a JSON object in the `serverSettings` object on the landing page (the root URI) with the name `{identifier}/conf/core`. That object SHALL contain:
+The implementation SHALL include a JSON object in the `serverSettings` object on the landing page (the root URI) with the name `{identifier}/conf/core`. That object SHALL contain:
 
-* a property `gridSystem` whose value is a CharacterString that identifies the Discrete Global Grid System deployed by the implementation (for example `H3` or `GEOHASH`);
-* a property `coarsestZoneLevel` whose value is an Integer that identifies the coarsest zone level at which the implementation materializes parent cells;
+* a property `gridSystem` whose value is a CharacterString that identifies the hierarchical grid system deployed by the implementation (for example `H3` or `GEOHASH`);
+* a property `gridSystemDefinition` whose value is a URI that identifies the publicly available specification of the deployed hierarchical grid system, as specified in <<cell-zones>>;
+* a property `coarsestZoneLevel` whose value is an Integer that identifies the coarsest zone level at which the implementation materializes cells;
 * a property `finestZoneLevel` whose value is an Integer that identifies the finest zone level at which the implementation materializes cells.
 
 The advertised `finestZoneLevel` SHALL be greater than or equal to the advertised `coarsestZoneLevel`.
@@ -324,31 +321,20 @@ The advertised `finestZoneLevel` SHALL be greater than or equal to the advertise
 Every `Cell/system` value SHALL be identical to the advertised `gridSystem`.
 ====
 
-[[cells-boundary]]
+[[cells-materialization-boundary]]
 [requirement]
 ====
 [%metadata]
-identifier:: {identifier}/req/cells-boundary
+identifier:: {identifier}/req/cells-materialization-boundary
 
-The JSON object with the name `{identifier}/conf/core` in the `serverSettings` object on the landing page (the root URI) SHALL contain a member del:[`cellCreateBoundary`] add:[`cellsBoundary`] whose value is a JSON object. That JSON object SHALL contain:
+The JSON object with the name `{identifier}/conf/core` in the `serverSettings` object on the landing page (the root URI) SHALL contain a member `cellsMaterializationBoundary` whose value is a JSON object. That JSON object SHALL contain:
 
-* a property `encodingType` whose value is a media type as used for `Location/location` and `FeatureOfInterest/feature` in <<OGC18-088>> (for example `application/geo+json`);
-* a property `boundary` whose value is a geometry that defines del:[the area within which a `Cell` can be created] add:[the area within which the implementation materializes `Cell` entities].
+* a property `encodingType` whose value is `application/geo+json`;
+* a property `boundary` whose value is a geometry that defines the area within which the implementation materializes `Cell` entities.
 
-The advertised `boundary` SHALL be a Polygon or a MultiPolygon. A Polygon MAY be a simple polygon (one exterior ring and no holes). A Polygon or a MultiPolygon MAY contain holes (interior rings).
+The advertised `boundary` SHALL be a Polygon or a MultiPolygon encoded as specified in IETF RFC 7946, with coordinates in CRS84 (longitude, latitude). A Polygon MAY be a simple polygon (one exterior ring and no holes). A Polygon or a MultiPolygon MAY contain holes (interior rings). A boundary that crosses the antimeridian SHALL be split into a MultiPolygon as specified in IETF RFC 7946.
 
-add:[`cellsBoundary` is the area within which the implementation materializes cells. The implementation materializes a `Cell` only when that `Cell` is spatially within `cellsBoundary`. `cellsBoundary` is used to prevent flooding of the database with too many `Cell` entities.]
+`cellsMaterializationBoundary` is the area within which the implementation materializes cells. The implementation materializes a `Cell` only when that `Cell` is spatially within `cellsMaterializationBoundary`. A `Cell` is spatially within `cellsMaterializationBoundary` when the centroid of its zone lies within the advertised `boundary`. `cellsMaterializationBoundary` is used to prevent flooding of the database with too many `Cell` entities.
 
-add:[The default `cellsBoundary` covers "the world".]
-====
-
-[[materialize-parents]]
-[requirement]
-====
-[%metadata]
-identifier:: {identifier}/req/materialize-parents
-
-add:[The implementation SHALL instantiate missing parent `Cell` entities when it creates an aggregate `Datastream` or `MultiDatastream`.]
-
-add:[When the implementation creates aggregate streams, it SHALL instantiate every missing parent `Cell` from the zone level of the aggregated `Cell` up to the advertised `coarsestZoneLevel`. ]
+NOTE: A boundary that covers the whole Earth is permitted. It does not limit the number of cells; see the Security Considerations.
 ====

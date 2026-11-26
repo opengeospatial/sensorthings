@@ -1,16 +1,16 @@
 [appendix,obligation="informative"]
 [[annex-moving-sensor]]
-== Example: del:[DGGS] add:[Spatio-temporal Aggregations] Extension with moving sensor
+== Example: add:[Multi Resolution] Spatio-temporal Aggregations Extension with moving sensor
 
 This appendix shows how an implementation stores air-quality observations from a sensor that moves. A citizen scientist rides a bicycle through Munich. The sensor is mounted on the bicycle and reports a sample every few seconds. The sample position hops from one zone of the deployed grid to another.
 
 A `Datastream` has zero-or-one `Cell`, and an `Observation` has no `Cell`. The cell of an observation is the cell of its `Datastream`. One `Datastream` therefore groups every one of its observations in a single zone. The ride cannot be stored as one `Datastream` linked to one `Cell`: that would place samples from other zones into the first zone. The implementation stores the ride as one `Datastream` per zone the bicycle enters, for the same `Thing`, `Sensor`, and `ObservedProperty`. The position of each sample is the `FeatureOfInterest` of that `Observation`, as specified in <<OGC18-088>>.
 
-The service is the Munich deployment of <<annex-stationary-sensor>>: grid system `H3`, zone level `9`, and a `cellsBoundary` that covers the city. Entity identifiers and zone identifiers below are illustrations. The two coordinates are stops on the ride.
+The service is the Munich deployment of <<annex-stationary-sensor>>: add:[hierarchical] grid system `H3`, zone level `9`, and a `cellsMaterializationBoundary` that covers the city. Entity identifiers and zone identifiers below are illustrations. The two coordinates are stops on the ride.
 
 === The ride
 
-The bicycle starts at Marienplatz, longitude `11.5755` and latitude `48.1374`. The next sample used in this example is taken at Sendlinger Tor, longitude `11.5675` and latitude `48.1333`. The client computes the zone identifier of each fix in the advertised grid at level `9`. In this example those identifiers are `891fb466257ffff` for Marienplatz and `891fb46624fffff` for Sendlinger Tor. They are different zones, both inside `cellsBoundary`.
+The bicycle starts at Marienplatz, longitude `11.5755` and latitude `48.1374`. The next sample used in this example is taken at Sendlinger Tor, longitude `11.5675` and latitude `48.1333`. The client computes the zone identifier of each fix in the advertised grid at level `9`. In this example those identifiers are `891f8d7a49bffff` for Marienplatz and `891f8d7a4d3ffff` for Sendlinger Tor. They are different zones, both inside `cellsMaterializationBoundary`. add:[The Marienplatz zone is the zone of the stationary sensor in <<annex-stationary-sensor>>.]
 
 The `Thing` is the kit on the bicycle. It has one `Sensor` and one `ObservedProperty`, PM2.5, whose identifier in this example is `1200`. The `Thing` identifier is `2`. The `Thing` has no `Location` that stands for the ride. Each sample carries its own position.
 
@@ -20,7 +20,7 @@ The client looks for a `Datastream` of this kit and this property already linked
 
 [source]
 ----
-GET /v1.1/Datastreams?$filter=Thing/id eq 2 and ObservedProperty/id eq 1200 and Cell/id eq '891fb466257ffff'
+GET /v1.1/Datastreams?$filter=Thing/id eq 2 and ObservedProperty/id eq 1200 and Cell/id eq '891f8d7a49bffff'
 ----
 
 The collection is empty, so the client creates the `Datastream` and refers to the cell with `@iot.id` only.
@@ -33,7 +33,7 @@ POST /v1.1/Datastreams
 [source,json]
 ----
 {
-  "name": "PM2.5 in 891fb466257ffff",
+  "name": "PM2.5 in 891f8d7a49bffff",
   "description": "PM2.5 samples from the bicycle kit taken in this zone",
   "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement",
   "unitOfMeasurement": {
@@ -44,11 +44,11 @@ POST /v1.1/Datastreams
   "Thing": { "@iot.id": 2 },
   "Sensor": { "@iot.id": 2 },
   "ObservedProperty": { "@iot.id": 1200 },
-  "Cell": { "@iot.id": "891fb466257ffff" }
+  "Cell": { "@iot.id": "891f8d7a49bffff" }
 }
 ----
 
-The `Datastream` identifier in this example is `21`. The implementation instantiates `Cell` `891fb466257ffff` from the advertised grid when that `Cell` does not yet exist. It instantiates only that `Cell`.
+The `Datastream` identifier in this example is `21`. The implementation instantiates `Cell` `891f8d7a49bffff` from the advertised grid when that `Cell` does not yet exist. It instantiates only that `Cell`.
 
 The client posts the sample on that `Datastream`. The body has no `Cell`. The `FeatureOfInterest` is the GPS fix.
 
@@ -75,15 +75,15 @@ POST /v1.1/Datastreams(21)/Observations
 }
 ----
 
-Further samples whose fix falls in `891fb466257ffff` are posted to `Datastream` `21`. The client does not change `Datastream/Cell`.
+Further samples whose fix falls in `891f8d7a49bffff` are posted to `Datastream` `21`. The client does not change `Datastream/Cell`.
 
 === The next sample falls in another cell
 
-At Sendlinger Tor the client computes `891fb46624fffff`. The same filter for that zone returns an empty collection. The client creates a second `Datastream`, `22`, with the same `Thing`, `Sensor`, and `ObservedProperty`, and with `"Cell": { "@iot.id": "891fb46624fffff" }`. The implementation instantiates that `Cell` and no parent.
+At Sendlinger Tor the client computes `891f8d7a4d3ffff`. The same filter for that zone returns an empty collection. The client creates a second `Datastream`, `22`, with the same `Thing`, `Sensor`, and `ObservedProperty`, and with `"Cell": { "@iot.id": "891f8d7a4d3ffff" }`. The implementation instantiates that `Cell` and no parent.
 
 The client posts the sample to `Datastream` `22`, with a `FeatureOfInterest` whose point is `[11.5675, 48.1333]`.
 
-The client leaves `Datastream` `21` linked to `891fb466257ffff`. Updating that link to the new zone would move the Marienplatz samples into the Sendlinger Tor zone, because every observation of a `Datastream` takes the cell of that `Datastream`.
+The client leaves `Datastream` `21` linked to `891f8d7a49bffff`. Updating that link to the new zone would move the Marienplatz samples into the Sendlinger Tor zone, because every observation of a `Datastream` takes the cell of that `Datastream`. add:[The implementation therefore rejects that update with HTTP 400 Bad Request.]
 
 When the bicycle enters a zone it has already used, the filter returns the existing `Datastream` and the client appends the new samples there. Two passes through Marienplatz share `Datastream` `21`.
 
@@ -91,7 +91,7 @@ A client reads one zone, or follows the ride by the sample positions:
 
 [source]
 ----
-GET /v1.1/Cells('891fb466257ffff')/Datastreams?$expand=Observations
+GET /v1.1/Cells('891f8d7a49bffff')/Datastreams?$expand=Observations
 GET /v1.1/Things(2)/Datastreams?$expand=Observations/FeatureOfInterest,Cell
 ----
 
@@ -173,14 +173,14 @@ The `Campaign` identifier in this example is `ride-01`. After the two per-zone `
   "Datastreams": [
     {
       "@iot.id": 21,
-      "name": "PM2.5 in 891fb466257ffff",
-      "Cell": { "@iot.id": "891fb466257ffff" },
+      "name": "PM2.5 in 891f8d7a49bffff",
+      "Cell": { "@iot.id": "891f8d7a49bffff" },
       "Party": { "@iot.id": "citizen-01" }
     },
     {
       "@iot.id": 22,
-      "name": "PM2.5 in 891fb46624fffff",
-      "Cell": { "@iot.id": "891fb46624fffff" },
+      "name": "PM2.5 in 891f8d7a4d3ffff",
+      "Cell": { "@iot.id": "891f8d7a4d3ffff" },
       "Party": { "@iot.id": "citizen-01" }
     }
   ]
@@ -205,11 +205,11 @@ GET /v1.1/Campaigns('ride-01')/Datastreams?$expand=Cell,Observations/FeatureOfIn
 
 `role` `system` is required only for a `Party` associated with an aggregated `Datastream` or a `MultiDatastream`. The citizen's `Party` is not that producer. Aggregate streams are not members of `ride-01`.
 
-When the implementation also claims the <<conformance_class_aggregation,Aggregation>> Conformance Class, it can publish an aggregate for each zone that received samples, and for coarser parent zones. The implementation instantiates a missing parent `Cell` up to `coarsestZoneLevel` when that parent lies inside `cellsBoundary`. The references sent while the bicycle was moving did not instantiate those parents.
+When the implementation also claims the <<conformance_class_aggregation,Aggregation>> Conformance Class, it can publish an aggregate for each zone that received samples, and for coarser parent zones. The implementation instantiates a missing parent `Cell` up to `coarsestZoneLevel` when del:[that parent lies] add:[the centroid of that parent lies] inside `cellsMaterializationBoundary`. The references sent while the bicycle was moving did not instantiate those parents.
 
 The aggregate `MultiDatastream` is linked to the zone it summarizes. Its `Party` has `role` `system`.
 
-Long John Silver records the ride under CC BY 4.0. That `definition` identifies an attribution license, so each recording uses his party-specific instance `lic-citizen`, whose `attributionText` is `Long John Silver`. The aggregate is a derived work of those recordings, and its `License` is an attribution license as well. <<staplus>> requires the aggregate `attributionText` to list the contributing licenses by `@iot.id`. It does not copy `Long John Silver` from `lic-citizen`. Both per-zone streams use that one license, so the aggregate citation is the single token `lic-citizen`. A client that expands `lic-citizen` reads the name.
+Long John Silver records the ride under CC BY 4.0. That `definition` identifies an attribution license, so each recording uses his party-specific instance `lic-citizen`, whose `attributionText` is `Long John Silver`. The aggregate is a derived work of those recordings, and its `License` is an attribution license as well. <<staplus>> requires the aggregate `attributionText` to list the contributing licenses by `@iot.id`. It does not copy `Long John Silver` from `lic-citizen`. Both per-zone streams use that one license, so the aggregate citation is the single token `lic-citizen`. add:[The aggregate license has the same `definition` as `lic-citizen`, as required by <<staplus>>. When another contributor's stream with a CC BY 4.0 license starts to contribute to that zone, the implementation adds that license's `@iot.id` to `attributionText`.] A client that expands `lic-citizen` reads the name.
 
 The implementation stores that aggregate license as its own instance, because an attribution license is not the shared template:
 
@@ -229,14 +229,18 @@ The hour aggregate of PM2.5 in the Marienplatz zone of the ride is then:
 ----
 {
   "@iot.id": 51,
-  "name": "PM2.5, 891fb466257ffff, 1hour",
+  "name": "PM2.5, 891f8d7a49bffff, PT1H",
   "description": "min, max, avg, stddev, and count of PM2.5 in this zone of the ride",
   "observationType": "http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_ComplexObservation",
-  "Cell": { "@iot.id": "891fb466257ffff" },
+  "properties": {
+    "role": "aggregate",
+    "interval": "PT1H"
+  },
+  "Cell": { "@iot.id": "891f8d7a49bffff" },
   "Party": {
-    "@iot.id": "dggs-aggregation",
+    "@iot.id": "aggregation-service",
     "role": "system",
-    "displayName": "DGGS aggregation"
+    "displayName": "Aggregation service"
   },
   "License": { "@iot.id": "lic-agg-ride" }
 }
