@@ -4,14 +4,4 @@ This document uses the terms defined in Sub-clause 5.3 of <<OGC06-121r9>>, which
 
 For the purposes of this document, the following additional terms and definitions apply.
 
-=== example term
-
-term used for exemplary purposes
-
-[.source]
-<<ISO19101-1>>
-
-NOTE: An example note.
-
-[example]
-Here's an example of an example term.
+// TODO (Phase 1): define terms specific to this Extensions document (e.g. Deployment, Sampler, RelationRole) or defer to the terms defined in OGC 23-019.
