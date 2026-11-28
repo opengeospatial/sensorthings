@@ -5,6 +5,7 @@
 relaton
 iev
 _plantuml_images
+*.pdf
 *.doc
 *.err
 *.err.html
