@@ -1,12 +1,132 @@
+[[json-array-format]]
 == JsonArray Format Extension
 
-The JsonArray Format Extension describes a format that allows a more compact representation of data.
+The JsonArray Format Extension defines a compact, column-oriented representation of entities of the SensorThings data model, for the efficient reading of large numbers of entities and the efficient creation of large numbers of Observations.
 
-TODO: It also describes an interface that allows for more efficient upload of observations.
+In the default format, each entity is encoded as a JSON object, repeating all property names in every entity. For high-frequency Observations and large result sets, this repetition dominates the size of a response, and the deep structure dominates the effort needed to parse it. The JsonArray format replaces the repeated JSON objects with a single, per-response description of the columns of the result, the `structure`, and a compact two-dimensional array of values, the `value`.
+
+The JsonArray Format Extension is an Abstract API extension: it does not define a new binding, but applies to each binding that implements the default JSON encoding, in particular the HTTP binding and the MQTT binding.
+
+NOTE: This extension supersedes the data array extension of the SensorThings API 1.1, <<OGC18-088>>. The 1.1 request parameter `$resultFormat=dataArray` is replaced by `$format=jsonarray`, and the 1.1 payload members `components` and `dataArray` are replaced by `structure` and `value`. The representation of complex-valued properties follows the STA 2.0 data model, not the 1.1 data model.
+
+All requirements of this extension are grouped into the following requirements class.
+
+[requirements_class]
+====
+[%metadata]
+identifier:: {identifier}/req-class/format/jsonarray
+obligation:: requirement
+subject:: Target Type: Web API
+inherit:: {identifierSta}/req-class/api/read
+requirement:: {identifier}/req/format/jsonarray/request-format
+requirement:: {identifier}/req/format/jsonarray/response-structure
+requirement:: {identifier}/req/format/jsonarray/single-entity
+requirement:: {identifier}/req/format/jsonarray/complex-attributes
+requirement:: {identifier}/req/format/jsonarray/query-options
+requirement:: {identifier}/req/format/jsonarray/pagination
+requirement:: {identifier}/req/format/jsonarray/create-observations
+====
 
 === Requesting Data
 
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/format/jsonarray/request-format
 
+A server implementing the JsonArray Format Extension SHALL support the `$format` system query option with the value `jsonarray` for read requests addressing any entity set and any single entity of the data model implemented by the server.
+
+Requests using the JsonArray format use the media type `application/json`.
+
+A server MAY additionally accept the system query option `$resultFormat=jsonarray` as an alias for `$format=jsonarray`.
+====
+
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/format/jsonarray/response-structure
+
+A response using the JsonArray format SHALL be a JSON object with the following members:
+
+* `@context`: a string identifying the addressed resource, with the same value as the `@context` member of the corresponding response in the default format.
+* `@count`: the total number of entities in the addressed entity set. This member is present if, and only if, the request contains `$count=true` and the addressed resource is an entity set.
+* `structure`: an array of column definitions, as defined in this requirement and in the requirement `/req/format/jsonarray/complex-attributes`. Columns for expanded navigation properties, see requirement `/req/format/jsonarray/query-options`.
+* `value`: the data values of the response, as rows of the `structure`.
+* `@nextLink`: the URL that retrieves the next page of the addressed resource, if server-driven paging applies.
+
+Each element of `structure` is a column definition. A column definition is either
+
+* the name of a property (a string), or
+* a column object with the members `attribute` (the name of the property or navigation property the column is defined for) and `structure` (an array of column definitions describing the values of the column).
+
+If the request does not contain `$select`, the `structure` SHALL contain one column for each property of the addressed entity, in the order of the data model.
+
+If the request addresses an entity set, `value` is an array of rows. Each row SHALL contain exactly one value for each element of the `structure`, in the same order. The value for a column that is described by a column object is a JSON array that contains exactly one value for each element of the column object's `structure`, in the same order. A property that has no value in the default format has the value `null`.
+====
+
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/format/jsonarray/single-entity
+
+A read request using the JsonArray format MAY address a single entity.
+
+For a request addressing a single entity, `value` SHALL be the row of the addressed entity itself, not an array of rows. In all other aspects, the response is the same as for a request addressing an entity set: the same rules apply to `@context`, `structure`, the system query options, and paging of expanded entity sets.
+
+NOTE: Single entities are frequently requested with large `$expand`s. Supporting the JsonArray format for single entities as well as for entity sets allows clients to use the same code for both.
+====
+
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/format/jsonarray/complex-attributes
+
+Properties with complex-valued types SHALL be represented as follows.
+
+*Time-typed properties.* Properties of the type TM_Object or TM_Period are represented by a column object with the members `attribute` (the name of the property) and `structure` (the array `[start, end]`). The value of the column in each row is the array `[start, end]`. For a time instant, `start` is the instant and `end` is `null`. For a time period, `start` is the beginning and `end` is the end of the period, or `null` if the period is open.
+
+A `$select` path addressing a time member of a time-typed property directly, such as `phenomenonTime/start`, creates a property-name column. The row value is the value of that time member, extracted from the complex value, or `null` if absent. Paths in `$select` that are not time members have the same effect as in the default format.
+
+*All other complex-valued properties.* Properties with a complex type that is not a time type, and properties that may contain any JSON value because of their open type, have a single property-name column. The row value is the JSON value of the property, in the same representation as in the default format. The members of such values are not represented as separate columns, since the members are not fixed for all entities. Examples of such properties are:
+
+* `Datastream.resultType` and `Datastream.resultEncoding` (open type, may contain any JSON value),
+* `Observation.result` (open type, may contain any JSON value),
+* `Observation.properties` and the `properties` property of other entity types (open type),
+* `Sensor.metadata` (open type),
+* `Datastream.observedArea`, `Feature.feature` and `Location.location` (geometry-valued).
+====
+
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/format/jsonarray/query-options
+
+Unless specified in this clause, all system query options have the same effect as in the default format.
+
+`$select` determines the columns of the `structure`, in the order given by `$select`. Selecting a path into a time-typed property, such as `phenomenonTime/start`, creates a property-name column with the extracted value.
+
+For each expanded navigation property, the `structure` contains, at the position of the navigation property in `$expand`: for a set-valued navigation property, the columns
+
+1. `name-of-the-navigation-property@count`: present if, and only if, the expand options of the navigation property contain `$count=true`. The value in each row is the total number of related entities;
+2. one column object: `attribute` is the name of the navigation property, `structure` contains the columns of the related entities, as defined by the `$select` of the expand options, or, if no `$select` is given, one column for each property of the related entity type, in the order of the data model. The value in each row is an array with one row per related entity (possibly an empty array), each following the rules of this clause and the requirement `/req/format/jsonarray/complex-attributes`;
+3. `name-of-the-navigation-property@nextLink`: always present. The value in each row is the URL of the next page of the expanded entity set that starts after the entities in the expanded set's column, or `null` if the expanded entity set has no further page.
+
+For a single-valued navigation property, the `structure` contains only the column object described in item 2. The value in each row is the row of the related entity, or `null` if no related entity exists.
+
+These rules apply to requests addressing single entities as well as to requests addressing entity sets.
+====
+
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/format/jsonarray/pagination
+
+Server-driven paging of a response using the JsonArray format follows the rules of the default format, for the addressed resource (`@nextLink`) as well as for expanded entity sets (`name-of-the-navigation-property@nextLink` columns).
+
+Each URL in an `@nextLink` member and in an `name-of-the-navigation-property@nextLink` column SHALL preserve the requested format, so that following the link returns the next page in the JsonArray format.
+====
+
+The following examples show requests and responses using the JsonArray format.
 
 .An example request using the JsonArray format.
 [source,text]
@@ -26,7 +146,7 @@ TODO: It also describes an interface that allows for more efficient upload of ob
         "id",
         "resultTime",
         {
-            "attribute": "phenomenonTime",   /* phenomenonTime is complex */
+            "attribute": "phenomenonTime",   /* Time-typed property, split into start and end */
             "structure": [
                 "start",
                 "end"
@@ -39,23 +159,21 @@ TODO: It also describes an interface that allows for more efficient upload of ob
         [1, "2026-01-01T00:00:00Z", ["2026-01-01T00:00:00Z", "2026-01-01T01:00:00Z"], 42],
         [2, "2026-01-01T01:00:00Z", ["2026-01-01T01:00:00Z", "2026-01-01T02:00:00Z"], 42],
         [3, "2026-01-01T02:00:00Z", ["2026-01-01T02:00:00Z", "2026-01-01T03:00:00Z"], 42],
-        [4, "2026-01-01T03:00:00Z", ["2026-01-01T03:00:00Z", "2026-01-01T04:00:00Z"], 42],
-        ...
+        [4, "2026-01-01T03:00:00Z", ["2026-01-01T03:00:00Z", "2026-01-01T04:00:00Z"], 42]
     ],
     "@nextLink": "<nextLink for Observations>"
 }
 ----
 
-
-.An example request using the JsonArray format.
+.An example request using the JsonArray format with $expand.
 [source,text]
 ----
 /Datastreams?
     $select=id,name,phenomenonTime/start,phenomenonTime/end&
     $count=true&
     $expand=
-        ProximateFeatureOfIterest($select=id,name,properties),
-        ObservedProperties($select=id,name;$count=false),
+        ProximateFeatureOfInterest($select=id,name,properties),
+        ObservedProperties($select=id,name;$count=true),
         Observations($select=id,phenomenonTime,result;$count=true)&
     $format=jsonarray
 ----
@@ -70,30 +188,30 @@ TODO: It also describes an interface that allows for more efficient upload of ob
         "name",
         "phenomenonTime/start",
         "phenomenonTime/end",
-        {                               /* Single entity ProximateFeatureOfIterest, properties is an open type */
-            "attribute": "ProximateFeatureOfIterest",
+        {
+            "attribute": "ProximateFeatureOfInterest",   /* Single entity; properties is open-typed */
             "structure": [
                 "id",
                 "name",
                 "properties"
             ]
         },
-        "ObservedProperties@count",     /* Count for EntitySet, if requested */
-        {                               /* contents of EntitySet ObservedProperties, array of arrays */
-            "attribute": "ObservedProperties",
+        "ObservedProperties@count",     /* Count for the EntitySet, since $count=true */
+        {
+            "attribute": "ObservedProperties",   /* Rows of the EntitySet ObservedProperties */
             "structure": [
                 "id",
                 "name"
             ]
         },
-        "ObservedProperties@nextLink",  /* NextLink for EntitySet, may be null */
-        "Observations@count",           /* Count for EntitySet */
+        "ObservedProperties@nextLink",  /* NextLink for the EntitySet, null if there is no next page */
+        "Observations@count",           /* Count for the EntitySet Observations */
         {
-            "attribute": "Observations",
-            "structure": [              /* contents of EntitySet Observations */
+            "attribute": "Observations",        /* Rows of the EntitySet Observations */
+            "structure": [
                 "id",
                 {
-                    "attribute": "phenomenonTime",   /* phenomenonTime is complex */
+                    "attribute": "phenomenonTime",   /* Time-typed property, split into start and end */
                     "structure": [
                         "start",
                         "end"
@@ -101,30 +219,31 @@ TODO: It also describes an interface that allows for more efficient upload of ob
                 },
                 "result"
             ]
-        }
-        "Observations@nextLink",        /* NextLink for EntitySet */
+        },
+        "Observations@nextLink"         /* NextLink for the EntitySet Observations */
     ],
     "@count": 42,
     "value": [
         [
             1,
             "Datastream 1",
-            "2026-01-01T00:00:00Z",     /* Because phenomenonTime/start is explicitly selected, it is extracted from the complex attribute */
-            "2028-01-01T00:00:00Z",     /* Because phenomenonTime/end is explicitly selected, it is extracted from the complex attribute */
+            "2026-01-01T00:00:00Z",     /* Extracted, since phenomenonTime/start is explicitly selected */
+            "2026-01-01T00:00:00Z",     /* Extracted, since phenomenonTime/end is explicitly selected */
             [                           /* ProximateFeatureOfInterest */
                 1,
                 "Sampling point 1",
                 { "property1": "value 1"}
             ],
-            [                           /* ObservedProperties */
+            1,                          /* ObservedProperties count */
+            [                           /* ObservedProperties rows */
                 [
                     1,
                     "Temperature"
                 ]
             ],
-            null,                       /* No nextLink for ObservedProperties */
+            null,                       /* No next page for ObservedProperties */
             4200,                       /* Observations count */
-            [
+            [                           /* Observations rows */
                 [1, ["2026-01-01T00:00:00Z", "2026-01-01T01:00:00Z"], 42],
                 [2, ["2026-01-01T01:00:00Z", "2026-01-01T02:00:00Z"], 42],
                 [3, ["2026-01-01T02:00:00Z", "2026-01-01T03:00:00Z"], 42],
@@ -135,47 +254,129 @@ TODO: It also describes an interface that allows for more efficient upload of ob
         [
             2,
             "Datastream 2",
-            "2026-01-01T00:00:00Z",     /* Because phenomenonTime/start is explicitly selected, it is extracted from the complex attribute */
-            "2028-01-01T00:00:00Z",     /* Because phenomenonTime/end is explicitly selected, it is extracted from the complex attribute */
+            "2026-01-01T00:00:00Z",     /* Extracted, since phenomenonTime/start is explicitly selected */
+            "2026-01-01T00:00:00Z",     /* Extracted, since phenomenonTime/end is explicitly selected */
             [                           /* ProximateFeatureOfInterest */
                 2,
                 "Sampling point 2",
                 { "property1": "value 2"}
             ],
-            [                           /* ObservedProperties */
+            1,                          /* ObservedProperties count */
+            [                           /* ObservedProperties rows */
                 [
                     3,
                     "AirHumidity"
                 ]
             ],
-            null,                       /* No nextLink for ObservedProperties */
+            null,                       /* No next page for ObservedProperties */
             4200,                       /* Observations count */
-            [
+            [                           /* Observations rows */
                 [1, ["2026-01-01T00:00:00Z", "2026-01-01T01:00:00Z"], 42],
                 [2, ["2026-01-01T01:00:00Z", "2026-01-01T02:00:00Z"], 42],
                 [3, ["2026-01-01T02:00:00Z", "2026-01-01T03:00:00Z"], 42],
                 [4, ["2026-01-01T03:00:00Z", "2026-01-01T04:00:00Z"], 42]
             ],
             "<nextLink for Observations>"
-        ],
+        ]
     ],
     "@nextLink": "<nextLink for Datastreams>"
 }
 ----
 
+.An example request addressing a single entity with a large $expand, using the JsonArray format.
+[source,text]
+----
+/Datastreams(2)?
+    $select=name&
+    $expand=
+        ObservedProperties($select=id,name;$count=true),
+        Observations($select=id,result;$top=3;$count=true)&
+    $format=jsonarray
+----
+
+.An example response, matching the above request, using the JsonArray format. The `value` contains the row of the addressed Datastream itself.
+[source,json]
+----
+{
+    "@context": ".../$metadata#Datastreams/$entity",
+    "structure": [
+        "name",
+        "ObservedProperties@count",
+        {
+            "attribute": "ObservedProperties",
+            "structure": [
+                "id",
+                "name"
+            ]
+        },
+        "ObservedProperties@nextLink",
+        "Observations@count",
+        {
+            "attribute": "Observations",
+            "structure": [
+                "id",
+                "result"
+            ]
+        },
+        "Observations@nextLink"
+    ],
+    "value": [
+        "Test water temperature",
+        1,                                  /* ObservedProperties count */
+        [                                   /* ObservedProperties rows */
+            [ 1, "Water temperature" ]
+        ],
+        null,                               /* No next page for ObservedProperties */
+        8,                                  /* Observations count */
+        [                                   /* Observations rows */
+            [ 1, 6.9 ],
+            [ 2, 7.1 ],
+            [ 3, 7.4 ]
+        ],
+        "http://example.org/Datastreams(2)/Observations?$top=3&$skip=3&$select=id,result&$format=jsonarray&$count=true"
+    ]
+}
+----
 
 === Creating Observations
 
+The JsonArray format also allows the efficient creation of multiple Observations with a single create request, avoiding the overhead of one request, and one JSON object with repeated property names, per Observation.
 
-==== Requirement 1
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/format/jsonarray/create-observations
 
-intro text for the requirement.
+A server implementing the JsonArray Format Extension SHALL support creating multiple Observations with a single create request.
 
-Use the following table for Requirements, number sequentially.
+The create request SHALL be addressed to the Observations collection of a Datastream.
 
-==== Requirement 2
+The request body SHALL be a JSON object with the members `structure` and `value`, following the rules of the requirements `/req/format/jsonarray/response-structure` and `/req/format/jsonarray/complex-attributes`: `structure` contains the column definitions for properties of the Observation entity type, and `value` contains an array of rows, one row for each Observation to create. Each row creates an Observation that belongs to the Datastream addressed by the request path.
 
-intro text for the requirement.
+On success, the server SHALL return a success response containing the created Observations.
+====
 
-Use the following table for Requirements, number sequentially.
+.An example request creating Observations using the JsonArray format.
+[source,text]
+----
+POST /Datastreams(1)/Observations
+Content-Type: application/json
+----
 
+[source,json]
+----
+{
+    "structure": [
+        "phenomenonTime",
+        "result",
+        "properties"
+    ],
+    "value": [
+        ["2026-01-01T00:10:00Z", 8.3, {"qualityFlag": "ok"}],
+        ["2026-01-01T00:20:00Z", 8.1, null],
+        ["2026-01-01T00:30:00Z", 7.9, {"qualityFlag": "ok"}]
+    ]
+}
+----
+
+EDITOR: This requirement is new in the v2 adaptation and is not yet implemented in the current FROST-Server v2 reference implementation. The member names `structure` and `value` mirror the reading format; the 1.1 data array extension used a request addressed to the same path. The exact form of the success response, in particular whether an accompanying `$format=jsonarray` selects the JsonArray format for the response, still needs to be aligned with the reference implementation.
