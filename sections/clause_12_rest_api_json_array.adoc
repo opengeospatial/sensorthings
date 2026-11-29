@@ -1,13 +1,13 @@
 [[json-array-format]]
 == JsonArray Format Extension
 
-The JsonArray Format Extension defines a compact, column-oriented representation of entities of the SensorThings data model, for the efficient reading of large numbers of entities and the efficient creation of large numbers of Observations.
+The JsonArray Format Extension defines a compact, table-like representation of entities of the SensorThings data model, for the efficient reading of large numbers of entities and the efficient creation of large numbers of Observations.
 
 In the default format, each entity is encoded as a JSON object, repeating all property names in every entity. For high-frequency Observations and large result sets, this repetition dominates the size of a response, and the deep structure dominates the effort needed to parse it. The JsonArray format replaces the repeated JSON objects with a single, per-response description of the columns of the result, the `structure`, and a compact two-dimensional array of values, the `value`.
 
 The JsonArray Format Extension is an Abstract API extension: it does not define a new binding, but applies to each binding that implements the default JSON encoding, in particular the HTTP binding and the MQTT binding.
 
-NOTE: This extension supersedes the data array extension of the SensorThings API 1.1, <<OGC18-088>>. The 1.1 request parameter `$resultFormat=dataArray` is replaced by `$format=jsonarray`, and the 1.1 payload members `components` and `dataArray` are replaced by `structure` and `value`. The representation of complex-valued properties follows the STA 2.0 data model, not the 1.1 data model.
+NOTE: This extension supersedes the data array extension of the SensorThings API 1.1, <<OGC18-088>>. The 1.1 request parameter `$resultFormat=dataArray` is replaced by `$format=jsonarray`, and the 1.1 payload members `components` and `dataArray` are replaced by `structure` and `value`. The 1.1 extension could only be requested for Observations and did not support `$expand`; the JsonArray format applies to all entity types, to single entities, and supports `$expand`. The representation of complex-valued properties follows the STA 2.0 data model, not the 1.1 data model.
 
 All requirements of this extension are grouped into the following requirements class.
 
@@ -37,8 +37,6 @@ identifier:: {identifier}/req/format/jsonarray/request-format
 A server implementing the JsonArray Format Extension SHALL support the `$format` system query option with the value `jsonarray` for read requests addressing any entity set and any single entity of the data model implemented by the server.
 
 Requests using the JsonArray format use the media type `application/json`.
-
-A server MAY additionally accept the system query option `$resultFormat=jsonarray` as an alias for `$format=jsonarray`.
 ====
 
 [requirement]
