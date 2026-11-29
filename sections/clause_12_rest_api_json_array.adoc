@@ -81,16 +81,17 @@ identifier:: {identifier}/req/format/jsonarray/complex-attributes
 
 Properties with complex-valued types SHALL be represented as follows.
 
-*Time-typed properties.* Properties of the type TM_Object or TM_Period are represented by a column object with the members `attribute` (the name of the property) and `structure` (the array `[start, end]`). The value of the column in each row is the array `[start, end]`. For a time instant, `start` is the instant and `end` is `null`. For a time period, `start` is the beginning and `end` is the end of the period, or `null` if the period is open.
+*Complex types with declared attributes.* Properties whose value type is a complex type with declared attributes are represented by a column object with the members `attribute` (the name of the property) and `structure` (the names of the declared attributes of the complex type, in the order defined by the data model). The value of the column in each row is an array with one entry for each declared attribute, in the same order. Each entry is the value of the corresponding attribute of the property, encoded as in the default format, or `null` if the value of the property has no value for that attribute. This applies to all complex types with declared attributes in the data model implemented by the server, including complex types added by extensions.
 
-A `$select` path addressing a time member of a time-typed property directly, such as `phenomenonTime/start`, creates a property-name column. The row value is the value of that time member, extracted from the complex value, or `null` if absent. Paths in `$select` that are not time members have the same effect as in the default format.
+In the core data model, the time types TM_Object, TM_Period and TM_Interval are complex types with the declared attributes `start` and `end`. For a time instant, `start` is the instant and `end` is `null`. For a time period, `start` is the beginning of the period and `end` is the end of the period, or `null` if the period has no end.
 
-*All other complex-valued properties.* Properties with a complex type that is not a time type, and properties that may contain any JSON value because of their open type, have a single property-name column. The row value is the JSON value of the property, in the same representation as in the default format. The members of such values are not represented as separate columns, since the members are not fixed for all entities. Examples of such properties are:
+A `$select` path addressing a declared attribute of a complex-typed property directly, such as `phenomenonTime/start`, creates a property-name column. The row value is the value of that attribute, extracted from the complex value, or `null` if absent. Paths in `$select` that do not address declared attributes have the same effect as in the default format.
+
+*All other complex-valued properties.* Properties with a geometry type, properties with an open type, a complex type with no declared attributes, and properties that may contain any JSON value because their type is untyped have a single property-name column. The row value is the JSON value of the property, in the same representation as in the default format. The members of such values are not represented as separate columns, since the members are not fixed for all entities. Examples of such properties are:
 
 * `Datastream.resultType` and `Datastream.resultEncoding` (open type, may contain any JSON value),
-* `Observation.result` (open type, may contain any JSON value),
+* `Observation.result` (untyped, may contain any JSON value),
 * `Observation.properties` and the `properties` property of other entity types (open type),
-* `Sensor.metadata` (open type),
 * `Datastream.observedArea`, `Feature.feature` and `Location.location` (geometry-valued).
 ====
 
@@ -101,7 +102,7 @@ identifier:: {identifier}/req/format/jsonarray/query-options
 
 Unless specified in this clause, all system query options have the same effect as in the default format.
 
-`$select` determines the columns of the `structure`, in the order given by `$select`. Selecting a path into a time-typed property, such as `phenomenonTime/start`, creates a property-name column with the extracted value.
+`$select` determines the columns of the `structure`, in the order given by `$select`. Selecting a path into a declared attribute of a complex-typed property, such as `phenomenonTime/start`, creates a property-name column with the extracted value.
 
 For each expanded navigation property, the `structure` contains, at the position of the navigation property in `$expand`: for a set-valued navigation property, the columns
 
@@ -144,7 +145,7 @@ The following examples show requests and responses using the JsonArray format.
         "id",
         "resultTime",
         {
-            "attribute": "phenomenonTime",   /* Time-typed property, split into start and end */
+            "attribute": "phenomenonTime",   /* Time-typed property, split into its declared attributes start and end */
             "structure": [
                 "start",
                 "end"
@@ -209,7 +210,7 @@ The following examples show requests and responses using the JsonArray format.
             "structure": [
                 "id",
                 {
-                    "attribute": "phenomenonTime",   /* Time-typed property, split into start and end */
+                    "attribute": "phenomenonTime",   /* Time-typed property, split into its declared attributes start and end */
                     "structure": [
                         "start",
                         "end"
