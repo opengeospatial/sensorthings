@@ -412,6 +412,18 @@ The body of a create request addressed to the `CreateObservations` action SHALL 
 On success, the server SHALL return a success response containing the created Observations.
 ====
 
+The `CreateObservations` action is also described in the metadata document of the server, so that clients can discover how to address it.
+
+[requirement]
+====
+[%metadata]
+identifier:: {identifier}/req/format/jsonarray/create-observations-metadata
+
+A server implementing the JsonArray Format Extension SHALL declare the `CreateObservations` action in the metadata document as an OData action: unbound, with a single parameter of the type `Edm.Untyped` matching the body of the create request, and with an action import addressed at the service root.
+
+The return type of the action SHALL be a collection of `Observations`, matching the success response of the requirement `/req/format/jsonarray/create-observations`.
+====
+
 In the HTTP binding, the create request is mapped to a POST request addressed to the `CreateObservations` action.
 
 .An example request creating Observations using the JsonArray format.
@@ -442,4 +454,41 @@ Content-Type: application/json
 ]
 ----
 
-EDITOR: This requirement is new in the v2 adaptation and is not yet implemented in the current FROST-Server v2 reference implementation. The member names `structure` and `value` mirror the reading format, the addressing of the action follows the 1.1 `CreateObservations` action, <<OGC18-088>>. The 1.1 action responded with 201 Created and an array of the URIs of the created Observations, in the order of the Observations of the request, with the value `error` in the place of Observations that could not be created; the exact form of the success response of the v2 action still needs to be aligned with the reference implementation. The 1.1 action also allowed the component `FeatureOfInterest/id` to link the created Observations to existing Features; whether the v2 action should support a `proximateFeatureOfInterest/id` column to the same effect still needs to be decided.
+.An example fragment of the CSDL JSON metadata document describing the `CreateObservations` action.
+[source,json]
+----
+{
+    "$Version": "4.01",
+    "$EntityContainer": "org.OGC.STA.SensorThingsV2",   /* The example is abbreviated */
+    "org.OGC.STA": {
+        "CreateObservations": [
+            {
+                "$Kind": "Action",
+                "$Parameter": {
+                    "value": {
+                        "$Type": "Edm.Untyped"          /* The body of the create request, following the JsonArray format */
+                    }
+                },
+                "$ReturnType": {
+                    "$Type": "org.OGC.STA.Observation", /* The created Observations */
+                    "$Collection": true
+                }
+            }
+        ],
+        "SensorThingsV2": {                             /* The entity container holds the action import */
+            "$Kind": "EntityContainer",
+            "Observations": {                           /* Entity set, abbreviated */
+                "$Collection": true,
+                "$Type": "org.OGC.STA.Observation"
+            },
+            "CreateObservations": {                     /* The action import names the action at the service root */
+                "$Kind": "ActionImport",
+                "$Action": "org.OGC.STA.CreateObservations",
+                "$EntitySet": "Observations"
+            }
+        }
+    }
+}
+----
+
+EDITOR: This requirement is new in the v2 adaptation and is not yet implemented in the current FROST-Server v2 reference implementation. The member names `structure` and `value` mirror the reading format, the addressing of the action follows the 1.1 `CreateObservations` action, <<OGC18-088>>. The 1.1 action responded with 201 Created and an array of the URIs of the created Observations, in the order of the Observations of the request, with the value `error` in the place of Observations that could not be created; the exact form of the success response of the v2 action still needs to be aligned with the reference implementation. The 1.1 action also allowed the component `FeatureOfInterest/id` to link the created Observations to existing Features; whether the v2 action should support a `proximateFeatureOfInterest/id` column to the same effect still needs to be decided. The declaration of the return type of the action as a collection of the created Observations assumes that the v2 action responds with the created Observations, which still needs to be aligned with the reference implementation. The single `Edm.Untyped` parameter assumes that an OData 4.01 service allows invoking an action with a single parameter with the bare parameter value as the request body, instead of a JSON object with one member per parameter; this still needs to be verified against the OData v4.01 protocol specification.
