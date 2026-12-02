@@ -433,6 +433,7 @@ POST /v2.0/CreateObservations
 Content-Type: application/json
 ----
 
+.An example request body creating Observations using the JsonArray format.
 [source,json]
 ----
 [
@@ -452,6 +453,7 @@ Content-Type: application/json
         ]
     }
 ]
+----
 
 .An example response to the above request, containing the URIs of the created Observations.
 [source,json]
