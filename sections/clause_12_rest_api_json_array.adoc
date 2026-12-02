@@ -407,7 +407,7 @@ identifier:: {identifier}/req/format/jsonarray/create-observations
 
 A server implementing the JsonArray Format Extension SHALL offer the additional action `CreateObservations`, addressed at the service root, for creating Observations with a single create request.
 
-The body of a create request addressed to the `CreateObservations` action SHALL be a JSON array with one element for each Datastream addressed by the request. Each element SHALL be a JSON object with the members `Datastream`, `structure` and `value`. The `Datastream` member SHALL be an entity reference identifying an existing Datastream. The `structure` and `value` members SHALL follow the rules of the requirements `/req/format/jsonarray/response-structure` and `/req/format/jsonarray/complex-attributes`: `structure` contains the column definitions for properties of the Observation entity type, and `value` contains an array of rows, one row for each Observation to create. Each row creates an Observation that belongs to the Datastream identified by the `Datastream` member of the element.
+The body of a create request addressed to the `CreateObservations` action SHALL be a JSON array with one element for each Datastream addressed by the request. Each element SHALL be a JSON object with the members `Datastream`, `structure` and `value`. The `Datastream` member SHALL be an entity reference identifying an existing Datastream. The `structure` and `value` members SHALL follow the rules of the requirements `/req/format/jsonarray/response-structure` and `/req/format/jsonarray/complex-attributes`: `structure` contains the column definitions for properties of the Observation entity type, and `value` contains an array of rows, one row for each Observation to create. A column in `structure` may address an individual attribute of a complex value as a path, such as `phenomenonTime/start` or `properties/qualityFlag`; the row cell sets the addressed attribute in the created Observation, or leaves the attribute unset if the cell is `null`. Each row creates an Observation that belongs to the Datastream identified by the `Datastream` member of the element.
 
 On success, the server SHALL return a success response containing the created Observations.
 ====
@@ -429,20 +429,14 @@ Content-Type: application/json
             "@id": "Datastreams(1)"
         },
         "structure": [
-            {
-                "attribute": "phenomenonTime",   /* Time-typed property, split into its declared attributes start and end */
-                "structure": [
-                    "start",
-                    "end"
-                ]
-            },
+            "phenomenonTime/start",   /* Declared attribute of the time-typed property, addressed as a path */
             "result",
-            "properties"
+            "properties/qualityFlag" /* Member of the open-typed property properties, addressed as a path */
         ],
         "value": [
-            [["2026-01-01T00:10:00Z", null], 8.3, {"qualityFlag": "ok"}],
-            [["2026-01-01T00:20:00Z", null], 8.1, null],
-            [["2026-01-01T00:30:00Z", null], 7.9, {"qualityFlag": "ok"}]
+            ["2026-01-01T00:10:00Z", 8.3, "ok"],
+            ["2026-01-01T00:20:00Z", 8.1, null],
+            ["2026-01-01T00:30:00Z", 7.9, "ok"]
         ]
     }
 ]
