@@ -85,9 +85,9 @@ Properties with complex-valued types SHALL be represented as follows.
 
 In the core data model, the time types TM_Object, TM_Period and TM_Interval are complex types with the declared attributes `start` and `end`. For a time instant, `start` is the instant and `end` is `null`. For a time period, `start` is the beginning of the period and `end` is the end of the period, or `null` if the period has no end.
 
-A `$select` path addressing a declared attribute of a complex-typed property directly, such as `phenomenonTime/start`, creates a property-name column. The row value is the value of that attribute, extracted from the complex value, or `null` if absent. Paths in `$select` that do not address declared attributes have the same effect as in the default format.
+A `$select` clause addressing an attribute of a complex value, such as the declared attribute `phenomenonTime/start` of a time-typed property, or the member `properties/water/shortname` of an open-typed property, creates a property-name column named by the path. The row value is the value of the selected attribute, extracted from the complex value, or `null` if absent. All other `$select` clauses have the same effect as in the default format.
 
-*All other complex-valued properties.* Properties with a geometry type, properties with an open type, a complex type with no declared attributes, and properties that may contain any JSON value because their type is untyped have a single property-name column. The row value is the JSON value of the property, in the same representation as in the default format. The members of such values are not represented as separate columns, since the members are not fixed for all entities. Examples of such properties are:
+*All other complex-valued properties.* Properties with a geometry type, properties with an open type, a complex type with no declared attributes, and properties that may contain any JSON value because their type is untyped have a single property-name column. The row value is the JSON value of the property, in the same representation as in the default format. The members of such values are not represented as separate columns, since the members are not fixed for all entities; only a `$select` clause addressing an individual member creates a separate column, as described above. Examples of such properties are:
 
 * `Datastream.resultType` and `Datastream.resultEncoding` (open type, may contain any JSON value),
 * `Observation.result` (untyped, may contain any JSON value),
@@ -102,7 +102,7 @@ identifier:: {identifier}/req/format/jsonarray/query-options
 
 Unless specified in this clause, all system query options have the same effect as in the default format.
 
-`$select` determines the columns of the `structure`, in the order given by `$select`. Selecting a path into a declared attribute of a complex-typed property, such as `phenomenonTime/start`, creates a property-name column with the extracted value.
+`$select` determines the columns of the `structure`, in the order given by `$select`. Selecting a path that addresses an attribute of a complex value, such as `phenomenonTime/start` or `properties/water/shortname`, creates a property-name column with the extracted value.
 
 For each expanded navigation property, the `structure` contains, at the position of the navigation property in `$expand`: for a set-valued navigation property, the columns
 
@@ -334,6 +334,63 @@ The following examples show requests and responses using the JsonArray format.
         ],
         "https://example.org/v2.0/Datastreams(2)/Observations?$top=3&$skip=3&$select=id,result&$format=jsonarray&$count=true"
     ]
+}
+----
+
+.An example request selecting individual attributes of complex values, using the JsonArray format.
+[source,text]
+----
+/Things?
+    $select=id,name,properties/water/shortname,properties/km&
+    $expand=Datastreams($select=id,name,phenomenonTime/end)&
+    $format=jsonarray
+----
+
+.An example response, matching the above request, using the JsonArray format.
+[source,json]
+----
+{
+    "@context": "...",
+    "structure": [
+        "id",
+        "name",
+        "properties/water/shortname",   /* Member of the open-typed property properties, selected as a path */
+        "properties/km",                 /* Member of the open-typed property properties, selected as a path */
+        {
+            "attribute": "Datastreams",
+            "structure": [
+                "id",
+                "name",
+                "phenomenonTime/end"    /* Declared attribute of the time-typed property phenomenonTime */
+            ]
+        },
+        "Datastreams@nextLink"
+    ],
+    "value": [
+        [
+            1,
+            "CELLE",
+            "ALLER",
+            1.74,
+            [
+                [ 1, "Water level", "2026-12-02T08:45:00Z" ],
+                [ 2, "Water temperature", "2026-10-29T13:30:00Z" ]
+            ],
+            null
+        ],
+        [
+            19,
+            "DIEMELTALSPERRE",
+            "DIEMEL",
+            90.6,
+            [
+                [ 23, "Water level", "2026-12-02T08:45:00Z" ],
+                [ 24, "Volume", "2026-12-02T04:45:00Z" ]
+            ],
+            null
+        ]
+    ],
+    "@nextLink": "<nextLink for Things>"
 }
 ----
 
