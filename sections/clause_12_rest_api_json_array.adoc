@@ -341,41 +341,54 @@ The following examples show requests and responses using the JsonArray format.
 
 The JsonArray format also allows the efficient creation of multiple Observations with a single create request, avoiding the overhead of one request, and one JSON object with repeated property names, per Observation.
 
+The create requests of the default format are addressed to the Observations collection of a Datastream, so a create request in the JsonArray format cannot be addressed there. The JsonArray Format Extension therefore defines the additional action `CreateObservations`, addressed at the service root, following the `CreateObservations` action of the data array extension of the SensorThings API 1.1, <<OGC18-088>>.
+
 [requirement]
 ====
 [%metadata]
 identifier:: {identifier}/req/format/jsonarray/create-observations
 
-A server implementing the JsonArray Format Extension SHALL support creating multiple Observations with a single create request.
+A server implementing the JsonArray Format Extension SHALL offer the additional action `CreateObservations`, addressed at the service root, for creating Observations with a single create request.
 
-The create request SHALL be addressed to the Observations collection of a Datastream.
-
-The request body SHALL be a JSON object with the members `structure` and `value`, following the rules of the requirements `/req/format/jsonarray/response-structure` and `/req/format/jsonarray/complex-attributes`: `structure` contains the column definitions for properties of the Observation entity type, and `value` contains an array of rows, one row for each Observation to create. Each row creates an Observation that belongs to the Datastream addressed by the request path.
+The body of a create request addressed to the `CreateObservations` action SHALL be a JSON array with one element for each Datastream addressed by the request. Each element SHALL be a JSON object with the members `Datastream`, `structure` and `value`. The `Datastream` member SHALL be an entity reference identifying an existing Datastream. The `structure` and `value` members SHALL follow the rules of the requirements `/req/format/jsonarray/response-structure` and `/req/format/jsonarray/complex-attributes`: `structure` contains the column definitions for properties of the Observation entity type, and `value` contains an array of rows, one row for each Observation to create. Each row creates an Observation that belongs to the Datastream identified by the `Datastream` member of the element.
 
 On success, the server SHALL return a success response containing the created Observations.
 ====
 
+In the HTTP binding, the create request is mapped to a POST request addressed to the `CreateObservations` action.
+
 .An example request creating Observations using the JsonArray format.
 [source,text]
 ----
-POST /Datastreams(1)/Observations
+POST /v2.0/CreateObservations
 Content-Type: application/json
 ----
 
 [source,json]
 ----
-{
-    "structure": [
-        "phenomenonTime",
-        "result",
-        "properties"
-    ],
-    "value": [
-        ["2026-01-01T00:10:00Z", 8.3, {"qualityFlag": "ok"}],
-        ["2026-01-01T00:20:00Z", 8.1, null],
-        ["2026-01-01T00:30:00Z", 7.9, {"qualityFlag": "ok"}]
-    ]
-}
+[
+    {
+        "Datastream": {
+            "@id": "Datastreams(1)"
+        },
+        "structure": [
+            {
+                "attribute": "phenomenonTime",   /* Time-typed property, split into its declared attributes start and end */
+                "structure": [
+                    "start",
+                    "end"
+                ]
+            },
+            "result",
+            "properties"
+        ],
+        "value": [
+            [["2026-01-01T00:10:00Z", null], 8.3, {"qualityFlag": "ok"}],
+            [["2026-01-01T00:20:00Z", null], 8.1, null],
+            [["2026-01-01T00:30:00Z", null], 7.9, {"qualityFlag": "ok"}]
+        ]
+    }
+]
 ----
 
-EDITOR: This requirement is new in the v2 adaptation and is not yet implemented in the current FROST-Server v2 reference implementation. The member names `structure` and `value` mirror the reading format; the 1.1 data array extension used a request addressed to the same path. The exact form of the success response, in particular whether an accompanying `$format=jsonarray` selects the JsonArray format for the response, still needs to be aligned with the reference implementation.
+EDITOR: This requirement is new in the v2 adaptation and is not yet implemented in the current FROST-Server v2 reference implementation. The member names `structure` and `value` mirror the reading format, the addressing of the action follows the 1.1 `CreateObservations` action, <<OGC18-088>>. The 1.1 action responded with 201 Created and an array of the URIs of the created Observations, in the order of the Observations of the request, with the value `error` in the place of Observations that could not be created; the exact form of the success response of the v2 action still needs to be aligned with the reference implementation. The 1.1 action also allowed the component `FeatureOfInterest/id` to link the created Observations to existing Features; whether the v2 action should support a `proximateFeatureOfInterest/id` column to the same effect still needs to be decided.
