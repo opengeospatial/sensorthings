@@ -407,9 +407,9 @@ identifier:: {identifier}/req/format/jsonarray/create-observations
 
 A server implementing the JsonArray Format Extension SHALL offer the additional action `CreateObservations`, addressed at the service root, for creating Observations with a single create request.
 
-The body of a create request addressed to the `CreateObservations` action SHALL be a JSON array with one element for each Datastream addressed by the request. Each element SHALL be a JSON object with the members `Datastream`, `structure` and `value`. The `Datastream` member SHALL be an entity reference identifying an existing Datastream. The `structure` and `value` members SHALL follow the rules of the requirements `/req/format/jsonarray/response-structure` and `/req/format/jsonarray/complex-attributes`: `structure` contains the column definitions for properties of the Observation entity type, and `value` contains an array of rows, one row for each Observation to create. A column in `structure` may address an individual attribute of a complex value as a path, such as `phenomenonTime/start` or `properties/qualityFlag`; the row cell sets the addressed attribute in the created Observation, or leaves the attribute unset if the cell is `null`. Each row creates an Observation that belongs to the Datastream identified by the `Datastream` member of the element.
+The body of a create request addressed to the `CreateObservations` action SHALL follow the OData 4.01 rules for the body of an action invocation: a single JSON object with a name/value pair for each parameter of the action. The `CreateObservations` action has the single parameter `value`, so the body SHALL be a single JSON object whose `value` member contains a JSON array with one element for each Datastream addressed by the request. Each element SHALL be a JSON object with the members `Datastream`, `structure` and `value`. The `Datastream` member SHALL be an entity reference identifying an existing Datastream. The `structure` and `value` members SHALL follow the rules of the requirements `/req/format/jsonarray/response-structure` and `/req/format/jsonarray/complex-attributes`: `structure` contains the column definitions for properties of the Observation entity type, and `value` contains an array of rows, one row for each Observation to create. A column in `structure` may address an individual attribute of a complex value as a path, such as `phenomenonTime/start` or `properties/qualityFlag`; the row cell sets the addressed attribute in the created Observation, or leaves the attribute unset if the cell is `null`. Each row creates an Observation that belongs to the Datastream identified by the `Datastream` member of the element.
 
-On success, the server SHALL return a success response containing the URIs of the created Observations, in the order of the Observations of the request, with the value `error` in place of the URI of an Observation that could not be created.
+On success, the server SHALL return a success response following the OData 4.01 JSON format: a JSON object whose `value` member contains the URIs of the created Observations, in the order of the Observations of the request, with the value `error` in place of the URI of an Observation that could not be created.
 ====
 
 The `CreateObservations` action is also described in the metadata document of the server, so that clients can discover how to address it.
@@ -419,7 +419,7 @@ The `CreateObservations` action is also described in the metadata document of th
 [%metadata]
 identifier:: {identifier}/req/format/jsonarray/create-observations-metadata
 
-A server implementing the JsonArray Format Extension SHALL declare the `CreateObservations` action in the metadata document as an OData action: unbound, with a single parameter of the type `Edm.Untyped` matching the body of the create request, and with an action import addressed at the service root.
+A server implementing the JsonArray Format Extension SHALL declare the `CreateObservations` action in the metadata document as an OData action: unbound, with a single parameter `value` of the type `Edm.Untyped` matching the `value` member of the request body, and with an action import addressed at the service root.
 
 The return type of the action SHALL be a collection of `Edm.String`, matching the success response of the requirement `/req/format/jsonarray/create-observations`.
 ====
@@ -436,33 +436,38 @@ Content-Type: application/json
 .An example request body creating Observations using the JsonArray format.
 [source,json]
 ----
-[
-    {
-        "Datastream": {
-            "@id": "Datastreams(1)"
-        },
-        "structure": [
-            "phenomenonTime/start",   /* Declared attribute of the time-typed property, addressed as a path */
-            "result",
-            "properties/qualityFlag" /* Member of the open-typed property properties, addressed as a path */
-        ],
-        "value": [
-            ["2026-01-01T00:10:00Z", 8.3, "ok"],
-            ["2026-01-01T00:20:00Z", 8.1, null],
-            ["2026-01-01T00:30:00Z", 7.9, "ok"]
-        ]
-    }
-]
+{
+    "value": [
+        {
+            "Datastream": {
+                "@id": "Datastreams(1)"
+            },
+            "structure": [
+                "phenomenonTime/start",   /* Declared attribute of the time-typed property, addressed as a path */
+                "result",
+                "properties/qualityFlag" /* Member of the open-typed property properties, addressed as a path */
+            ],
+            "value": [
+                ["2026-01-01T00:10:00Z", 8.3, "ok"],
+                ["2026-01-01T00:20:00Z", 8.1, null],
+                ["2026-01-01T00:30:00Z", 7.9, "ok"]
+            ]
+        }
+    ]
+}
 ----
 
 .An example response to the above request, containing the URIs of the created Observations.
 [source,json]
 ----
-[
-    "https://example.org/v2.0/Observations(3649)",
-    "error",                    /* The Observation of the second row could not be created */
-    "https://example.org/v2.0/Observations(3650)"
-]
+{
+    "@context": "https://example.org/v2.0/$metadata#Collection(Edm.String)",
+    "value": [
+        "https://example.org/v2.0/Observations(3649)",
+        "error",                    /* The Observation of the second row could not be created */
+        "https://example.org/v2.0/Observations(3650)"
+    ]
+}
 ----
 
 .An example fragment of the CSDL JSON metadata document describing the `CreateObservations` action.
@@ -477,7 +482,7 @@ Content-Type: application/json
                 "$Kind": "Action",
                 "$Parameter": {
                     "value": {
-                        "$Type": "Edm.Untyped"          /* The body of the create request, following the JsonArray format */
+                        "$Type": "Edm.Untyped"          /* The `value` member of the create request body, following the JsonArray format */
                     }
                 },
                 "$ReturnType": {
@@ -501,4 +506,4 @@ Content-Type: application/json
 }
 ----
 
-EDITOR: This requirement is new in the v2 adaptation and is not yet implemented in the current FROST-Server v2 reference implementation. The member names `structure` and `value` mirror the reading format, the addressing of the action follows the 1.1 `CreateObservations` action, <<OGC18-088>>. The 1.1 action responded with 201 Created and an array of the URIs of the created Observations, in the order of the Observations of the request, with the value `error` in the place of Observations that could not be created; the v2 success response follows these 1.1 semantics, with the return type of the action being a collection of `Edm.String`. The 1.1 action also allowed the component `FeatureOfInterest/id` to link the created Observations to existing Features; whether the v2 action should support a `proximateFeatureOfInterest/id` column to the same effect still needs to be decided. Whether the returned URI strings are absolute URIs, as in 1.1, or relative entity references in the v2 `@id` form, and which status code the response has when all Observations of the request fail, still need to be decided. The single `Edm.Untyped` parameter assumes that an OData 4.01 service allows invoking an action with a single parameter with the bare parameter value as the request body, instead of a JSON object with one member per parameter; this still needs to be verified against the OData v4.01 protocol specification.
+EDITOR: This requirement is new in the v2 adaptation and is not yet implemented in the current FROST-Server v2 reference implementation. The member names `structure` and `value` mirror the reading format, the addressing of the action follows the 1.1 `CreateObservations` action, <<OGC18-088>>. The 1.1 action responded with 201 Created and an array of the URIs of the created Observations, in the order of the Observations of the request, with the value `error` in the place of Observations that could not be created; the v2 success response keeps these 1.1 semantics for the content of the response, returned in the `value` member of a JSON object, with the return type of the action being a collection of `Edm.String`. The 1.1 action also allowed the component `FeatureOfInterest/id` to link the created Observations to existing Features; whether the v2 action should support a `proximateFeatureOfInterest/id` column to the same effect still needs to be decided. Whether the returned URI strings are absolute URIs, as in 1.1, or relative entity references in the v2 `@id` form, and which status code the response has when all Observations of the request fail, still need to be decided. In OData 4.01, the parameters of an action are encoded in a single JSON object in the request body, one name/value pair per parameter; a bare request body is only allowed for actions without parameters. The request body and the success response therefore wrap the bare arrays of the 1.1 action in a `value` member.
