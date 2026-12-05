@@ -2,14 +2,12 @@
 :doctype: standard
 :encoding: utf-8
 :lang: en
-:status: swg-draft
+:status: work-item-draft
 :committee: technical
-:draft: 0.17
+:draft: 0.18
 :external-id: http://www.opengis.net/doc/is/sensorthings-staplus-party-context/1.0
 :docnumber: 26-040
-:received-date: 2026-08-17
-:issued-date: 2026-09-29
-:published-date: 2026-09-29
+:received-date: 2026-12-05
 :fullname: Andreas Matheus
 :docsubtype: Implementation
 :keywords: OGC Standard, API, SensorThings, STAplus, Party Context, PartyLocation, PartyActivity
@@ -36,11 +34,7 @@
 |party-location|{identifier}/req-class/party-location
 |party-activity|{identifier}/req-class/party-activity
 |observation-relations|{identifier}/req-class/observation-relations
-|landing-page|{identifier}/req-class/landing-page
-|encoding-type|{identifier}/req/encoding-type
-|environment|{identifier}/req/environment
-|party-delete|{identifier}/req/party-context/party-delete
-|retention-time|{identifier}/req/lifecycle/retention-time
+|party-delete|{identifier}/req/operations/party-delete
 |===
 
 ////
@@ -60,16 +54,7 @@ include::sections/clause_5_conventions.adoc[]
 
 include::sections/clause_6_informative_text.adoc[]
 
-include::sections/clause_7_entities.adoc[]
-include::sections/clause_7_read_create_update_delete.adoc[]
-include::sections/clause_7_mqtt.adoc[]
-include::sections/clause_7_lifecycle.adoc[]
-include::sections/clause_7_business_logic.adoc[]
-include::sections/clause_7_auth.adoc[]
-include::sections/clause_7_gdpr.adoc[]
-include::sections/clause_7_share.adoc[]
-include::sections/clause_7_feature_of_interest_location.adoc[]
-include::sections/clause_7_landing_page.adoc[]
+include::sections/clause_7_core.adoc[]
 
 include::sections/clause_8_media_types.adoc[]
 
@@ -78,7 +63,7 @@ add or remove annexes after "A" as necessary
 ////
 include::sections/annex-a.adoc[]
 include::sections/annex-b.adoc[]
-include::sections/annex-c.adoc[]
+include::sections/annex-c-ride.adoc[]
 ////
 Revision History should be the last annex before the Bibliography
 Bibliography should be the last annex

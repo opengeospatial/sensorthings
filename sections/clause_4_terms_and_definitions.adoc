@@ -13,19 +13,11 @@ The position of a `Party` at a given time. A `PartyLocation` is distinct from th
 
 An activity performed by a `Party` at a given time, which may be associated with observations made while that activity took place.
 
-del:[Share]
-
-del:[A grant from a `Party` (the grantor) to one or more other parties (the recipients) of a permission on exactly one `PartyLocation` or `PartyActivity`.]
-
 [abbreviations]
 === Abbreviated terms
 
 API:: Application Programming Interface
-CC:: Creative Commons
-CRUD:: Create Read Update Delete
-DID:: Decentralized Identifier
 GDPR:: European General Data Protection Regulation
 MQTT:: Message Queuing Telemetry Transport
-O&M:: Observations and Measurements
 STA:: SensorThings API
 STAplus:: SensorThings API PLUS extension

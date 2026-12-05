@@ -17,7 +17,6 @@ requirement description
 |===
 ////
 
-
 [requirement,type="class",id="http://www.opengis.net/spec/ABCD/m.n/req/req-class-a",obligation="requirement"]
 ====
 

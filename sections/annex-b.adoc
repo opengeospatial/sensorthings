@@ -1,15 +1,16 @@
 [appendix,obligation="informative"]
 [[annex-b]]
-== STAplus Data Model (informative)
+== STAplus Party Context Data Model (informative)
 
 === Overview
 
-This appendix contains the Data Model UML diagrams at a larger scale for improved readability.
+This appendix shows the `PartyLocation` and `PartyActivity` entity types of this Standard together with the SensorThings API and STAplus 1.0.1 entity types to which they are associated.
 
-The Clause 7 property tables are normative.
+The property and relation tables in <<staplus-entities>> are normative.
 
-=== STAplus Party Context Data Model
+=== PartyContext Sensing Entities
+
 [[fig-staplus-partycontext-entities]]
-.Party Context entities
+.SensorThings API, STAplus 1.0.1 and Party Context entities
 [.text-center]
-image::./figures/STAplusPartyContextEntities.png[STAplus Party Context Entities,scale=90%]
+image::./figures/STAplusPartyContextEntities.png["SensorThings API, STAplus 1.0.1 and Party Context entities"]

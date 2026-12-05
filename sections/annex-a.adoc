@@ -1,63 +1,18 @@
 [appendix,obligation="normative"]
 == Conformance Class Abstract Test Suite
 
-del:[This normative section defines the STAplus 1.1 Conformance Class tests.] add:[This normative section defines the Party Context Conformance Class tests.] These tests apply to the entity types defined in this Standard. An implementation that claims this Standard also passes the Abstract Test Suite of <<OGC22-022r2>>.
+This normative section defines the conformance class tests of this Standard. These tests apply to the entity types defined in this Standard. An implementation that claims this Standard also passes the Abstract Test Suite of <<OGC22-022r2>>.
 
 [NOTE]
-del:[A STAplus 1.1 compliant implementation must also] add:[A Party Context compliant implementation must also] be compliant with the SensorThings API conformance as defined in <<OGC15-078r6>>, respectively <<OGC18-088>>, and with STAplus 1.0.1 as defined in <<OGC22-022r2>>.
+A Party Context compliant implementation must also be compliant with the SensorThings API conformance as defined in <<OGC15-078r6>>, respectively <<OGC18-088>>, and with STAplus 1.0.1 as defined in <<OGC22-022r2>>.
 
-=== STAplus *Landing Page* Conformance Class Tests
-
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/landing-page/encoding-type
-target:: {identifier}/conf/landing-page
-
-target:: {identifier}/req/encoding-type
-
-
-test-purpose:: To verify that the implementation advertises the supported geometry `encodingType` ValueCodes as a JSON array on the landing page.
-test-method:: Inspect the landing page (the root URI):
-
-part:: del:[Find the JSON array in the `serverSettings` object with the name `http://www.opengis.net/spec/sensorthings-staplus/1.1/req/encoding-type`.] add:[Find, in the `serverSettings` object, the JSON object with the name `{identifier}/conf/landing-page` and its member `encodingType`.]
-
-part:: Verify that the value is a JSON array and that each element is a media type listed in <<media-types>>.
-
-part:: Verify that the implementation accepts each advertised ValueCode as the `encodingType` of a geometry property of `FeatureOfInterest`, `Location`, or `PartyLocation`.
-====
+=== STAplus Party Context *Core* Conformance Class Tests
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/landing-page/environment
-target:: {identifier}/conf/landing-page
-
-target:: {identifier}/req/environment
-
-
-test-purpose:: To verify that the implementation advertises the accepted `PartyLocation` `environment` EnvCodes as a JSON array on the landing page.
-test-method:: Inspect the landing page (the root URI):
-
-part:: del:[Find the JSON array in the `serverSettings` object with the name `http://www.opengis.net/spec/sensorthings-staplus/1.1/req/environment`.] add:[Find, in the `serverSettings` object, the JSON object with the name `{identifier}/conf/landing-page` and its member `environment`.]
-
-part:: Verify that the value is a JSON array.
-
-part:: If the array is not empty, construct a `PartyLocation` entity for each advertised EnvCode and verify that the implementation accepts that `environment` value. Construct a `PartyLocation` entity whose `environment` is not in the array and verify that the implementation rejects it.
-
-part:: If the array is empty, construct a `PartyLocation` entity with an `environment` value and verify that the implementation does not constrain the code list.
-====
-
-
-=== STAplus *Party Context* Conformance Class Tests
-
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/party-context/common-control-information
-target:: {identifier}/conf/party-context
+identifier:: {identifier}/conf/core/common-control-information
+target:: {identifier}/conf/core
 
 target:: {identifier}/req/common-control-information
 
@@ -69,9 +24,9 @@ test-method:: Inspect the full JSON object of the entity sets (__i.e.__, without
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/party-context/entities
-inherit:: {identifier}/conf/party-context/common-control-information
-target:: {identifier}/conf/party-context
+identifier:: {identifier}/conf/core/entities
+inherit:: {identifier}/conf/core/common-control-information
+target:: {identifier}/conf/core
 
 target:: {identifier}/req/party-location/properties
 target:: {identifier}/req/party-location/relations
@@ -82,9 +37,9 @@ target:: {identifier}/req/party-activity/relations
 target:: {identifier}/req/observation/relations
 target:: {identifier}/req/party/relations
 
-test-purpose:: Verify that each del:[STAplus 1.1 entity] add:[Party Context entity] has the mandatory properties and mandatory relations as defined in this Standard.
+test-purpose:: Verify that each Party Context entity has the mandatory properties and mandatory relations as defined in this Standard.
 test-method-type:: Manually Inspect
-test-method:: Evaluate for each del:[STAplus 1.1 entity] add:[Party Context entity]:
+test-method:: Evaluate for each Party Context entity:
 
 part:: Inspect the full JSON object of the entity sets (__i.e.__, without $select) to identify, if each entity has the mandatory properties defined in the corresponding requirement.
 
@@ -95,448 +50,128 @@ part:: Inspect an `Observation` entity and verify that the `PartyLocation` and `
 part:: Inspect a `Party` entity and verify that the `PartyLocations` and `PartyActivities` navigation links are present.
 ====
 
-
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/party-context/read
-inherit:: {identifier}/conf/party-context/entities
-target:: {identifier}/conf/party-context
+identifier:: {identifier}/conf/core/operations
+inherit:: {identifier}/conf/core/entities
+target:: {identifier}/conf/core
 
-target:: {identifier}/req/read/entity
+target:: {identifier}/req/operations/applicability
+target:: {identifier}/req/operations/entity-sets
 
+test-purpose:: To verify that the Read Requirements Class and the implemented Create, Update, Delete, and MQTT Subscribe Requirements Classes of <<OGC22-022r2>> apply to `PartyLocation` and `PartyActivity`.
+test-method:: Use the entity sets `PartyLocations` and `PartyActivities`:
 
-test-purpose:: Verify that the implementation supports reading del:[STAplus 1.1 entities] add:[Party Context entities] via HTTP GET.
-test-method-type:: Manually Inspect
-test-method:: Evaluate that the implementation accepts a SensorThings API compliant HTTP GET request to the del:[STAplus 1.1 entities] add:[Party Context entities]:
+part:: Execute the Read tests of the STAplus 1.0.1 Core Conformance Class of <<OGC22-022r2>> using `PartyLocation` and `PartyActivity` entities.
 
-part:: Construct a URL to the `PartyLocation` entity and verify the response.
-part:: Construct a URL to the `PartyActivity` entity and verify the response.
-====
+part:: For each of the Conformance Classes `{staplus-10}/conf/create`, `{staplus-10}/conf/update`, `{staplus-10}/conf/delete`, `{staplus-10}/conf/mqtt-subscribe-sta-10`, and `{staplus-10}/conf/mqtt-subscribe-sta-11` that the implementation advertises, execute the tests of that Conformance Class of <<OGC22-022r2>> using `PartyLocation` and `PartyActivity` entities.
 
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/party-context/individual-gdpr`: To verify that an implementation that accepts an individual `Party` also conforms to the GDPR Conformance Class. Inspect the `Parties` entity set: If no `Party` has `role` equal to `individual`, the test passes. If any `Party` has `role` equal to `individual`, execute the tests of Conformance Class *GDPR* and verify that they pass.]
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/party-context/retention-time
-target:: {identifier}/conf/party-context
-
-target:: {identifier}/req/lifecycle/retention-time
-
-test-purpose:: add:[To verify that a `PartyLocation` or `PartyActivity` whose `retentionTime` has been reached is no longer returned and is deleted.]
-test-method:: add:[Create a `PartyLocation` and a `PartyActivity`, each linked to an `Observation`, with a `retentionTime` shortly after the current time:]
-
-part:: add:[Before `retentionTime`, read each entity and verify that it is returned.]
-
-part:: add:[After `retentionTime`, read each entity by its URL, by the collection URL, and by `$expand` from the `Observation`, and verify that it is not returned.]
-
-part:: add:[Verify that the `Observation` no longer links to the deleted entities.]
-====
-
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/party-context/default-crs/crs-definition
-target:: {identifier}/conf/party-context
-
-target:: {identifier}/req/default-crs/crs-definition
-
-
-test-purpose:: Verify that the implementation supports and uses the default-CRS for `PartyLocation`.
-test-method:: Evaluate that the implementation uses the default-CRS.
-
-part:: Construct a `PartyLocation` entity that contains a `position` property whose geometry is encoded using the default-CRS and check that the implementation is processing the geometry accordingly and that the geometry data is stored using the default-CRS.
+part:: Verify that the collection URLs and MQTT topics use the entity-set names `PartyLocations` and `PartyActivities`.
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/party-context/default-crs/axis-order
-target:: {identifier}/conf/party-context
+identifier:: {identifier}/conf/core/position
+target:: {identifier}/conf/core
 
-target:: {identifier}/req/default-crs/axis-order
+target:: {identifier}/req/party-location/position
 
+test-purpose:: To verify that `PartyLocation/position` is encoded and processed as <<OGC22-022r2>> specifies for `Location/location`.
+test-method:: For each `encodingType` ValueCode advertised on the landing page:
 
-test-purpose:: Verify that the implementation supports and uses the default axis-order for `PartyLocation`.
-test-method:: Evaluate that the implementation uses the default axis-order.
+part:: Execute the Default-CRS Conformance Class tests of <<OGC22-022r2>> using a `PartyLocation` entity and the `position` property in place of a `Location` entity and the `location` property.
 
-part:: Construct a `PartyLocation` entity that contains a `position` property whose geometry is encoded using the default axis-order and check that the implementation is processing the geometry accordingly and that the geometry data is stored using the default-CRS.
+part:: If the implementation conforms to `{staplus-10}/conf/geometry-wkt`, execute the Geometry-WKT Conformance Class tests of <<OGC22-022r2>>, except `{staplus-10}/conf/geometry-wkt/crs-definition`, using a `PartyLocation` entity and the `position` property.
+
+part:: Create a `PartyLocation` whose `position` is encoded in a CRS other than the default-CRS and verify that the implementation responds with HTTP 400 and does not create the entity.
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/party-context/default-crs/media-type
-target:: {identifier}/conf/party-context
+identifier:: {identifier}/conf/core/encoding-type
+target:: {identifier}/conf/core
 
-target:: {identifier}/req/default-crs/media-type
+target:: {identifier}/req/party-location/encoding-type
 
+test-purpose:: To verify that the implementation advertises the supported `PartyLocation` `encodingType` ValueCodes as a JSON array on the landing page.
+test-method:: Inspect the landing page (the root URI):
 
-test-purpose:: Verify that the implementation supports and uses the default media-type for `PartyLocation`.
-test-method:: Evaluate that the implementation uses the default media-type.
+part:: Find, in the `serverSettings` object, the JSON object with the name `{identifier}/conf/core` and its member `encodingType`.
 
-part:: Construct a `PartyLocation` entity that contains a `position` property whose geometry is encoded using the default-CRS and axis-order where the `encodingType` property's value is `application/geo+json` and check that the implementation is processing the geometry accordingly and that the geometry data is stored using the default-CRS and axis-order.
-====
+part:: Verify that the value is a JSON array and that each element is a media type listed in <<media-types>>.
 
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/party-context/default-crs/processing
-target:: {identifier}/conf/party-context
-
-target:: {identifier}/req/default-crs/processing
-
-
-test-purpose:: Verify that the implementation stores `PartyLocation` geometry that is encoded in the default-CRS and axis-order without processing.
-test-method:: Evaluate that the implementation stores geometry that is encoded in the default-CRS and axis-order without processing.
-
-part:: Construct a `PartyLocation` entity that contains a `position` property whose geometry is encoded using the default-CRS and axis-order where the `encodingType` property's value is `application/geo+json` and check that the implementation stores the geometry data without processing.
-====
-
-
-=== STAplus *Create* Conformance Class Tests
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/create/http
-target:: {identifier}/conf/create
-
-target:: {identifier}/req/create/entity
-target:: {identifier}/req/create/link-to-existing-entities
-target:: {identifier}/req/create/deep-insert
-target:: {identifier}/req/create/deep-insert-status-code
-
-
-test-purpose:: To verify that the service implementation supports the creation of del:[STAplus 1.1 entities] add:[Party Context entities] as defined in this Standard.
-test-method:: For each del:[STAplus 1.1 entity] add:[Party Context entity]:
-
-part:: Create an entity instance by following the integrity constraints and creating the related entities with a single request (__i.e.__, deep insert), check if the entity instance is successfully created and the implementation responds as defined in this Standard.
-
-part:: Create an entity instance and its related entities with a deep insert request that does not conform to the Standard (e.g., missing a mandatory property), check if the service fails the request without creating any entity within the deep insert request and responds with the appropriate HTTP status code.
-
-
-part:: Issue an entity creation request that does not follow the integrity constraints with deep insert, check if the service fails the request without creating any entity within the deep insert request and responds with the appropriate HTTP status code.
-
-
-part:: Create an entity instance by linking to existing entities with a single request, check if the server responds as defined in this Standard.
-
-
-part:: Create an entity instance that does not follow the integrity constraints by linking to existing entities with a single request, check if the server responds as defined in this Standard.
-====
-
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/create/party-role
-target:: {identifier}/conf/create
-
-target:: {identifier}/req/party-context/party-role
-
-test-purpose:: add:[To verify that `PartyLocation` and `PartyActivity` of an individual `Party` are accepted only with a Business Logic statement on their access control and legal basis.]
-test-method:: add:[Use a `Party` P whose `role` is `individual` and a `Party` S whose `role` is `system`:]
-
-part:: add:[Create a `PartyLocation` and a `PartyActivity` associated with S and verify that they are created.]
-
-part:: add:[Create a `PartyLocation` associated with P. If the implementation responds with HTTP 403, verify that no entity is created; the test passes.]
-
-part:: add:[If the implementation creates the `PartyLocation` associated with P, verify that the `conformance` array of the `serverSettings` object contains `{staplus-101}/conf/business-logic`, follow the advertised Business Logic link, and verify that the page states the access control and the legal basis that apply to `PartyLocation` and `PartyActivity` of individual parties, for HTTP and MQTT.]
-====
-
-=== STAplus *Update* Conformance Class Tests
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/update/put
-target:: {identifier}/conf/update
-
-target:: {identifier}/req/update/entity
-target:: {identifier}/req/update/entity-put
-
-
-test-purpose:: To verify that the service implementation supports the update of del:[STAplus 1.1 entities] add:[Party Context entities] as defined in this Standard.
-test-method:: For each del:[STAplus 1.1 entity] add:[Party Context entity]:
-
-part:: Send an update request with HTTP PUT and check if the service responds as defined.
+part:: Verify that the implementation accepts each advertised ValueCode as the `encodingType` of the `position` property of a `PartyLocation`.
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/update/patch
-target:: {identifier}/conf/update
+identifier:: {identifier}/conf/core/environment
+target:: {identifier}/conf/core
 
-target:: {identifier}/req/update/entity
-target:: {identifier}/req/update/entity-jsonpatch
+target:: {identifier}/req/party-location/environment
 
+test-purpose:: To verify that the implementation advertises the accepted `PartyLocation` `environment` EnvCodes as a JSON array on the landing page.
+test-method:: Inspect the landing page (the root URI):
 
-test-purpose:: To verify that the service implementation supports the update of del:[STAplus 1.1 entities] add:[Party Context entities] as defined in this Standard.
-test-method:: For each del:[STAplus 1.1 entity] add:[Party Context entity]:
+part:: Find, in the `serverSettings` object, the JSON object with the name `{identifier}/conf/core` and its member `environment`.
 
-part:: Send an update request with PATCH, check (1) if the properties provided in the payload corresponding to updatable properties replace the value of the corresponding property in the entity and (2) if the missing properties of the containing entity or complex property are not directly altered.
+part:: Verify that the value is a JSON array.
 
-part:: Send an update request with PATCH that contains related entities as inline content, check if the service fails the request and returns appropriate HTTP status code.
+part:: If the array is not empty, construct a `PartyLocation` entity for each advertised EnvCode and verify that the implementation accepts that `environment` value. Construct a `PartyLocation` entity whose `environment` is not in the array and verify that the implementation rejects it.
 
-part:: Send an update request with PATCH that contains binding information for navigation properties, check if the service updates the navigationLink accordingly.
-====
-
-
-=== STAplus *Delete* Conformance Class Tests
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/delete/entity
-target:: {identifier}/conf/delete
-
-target:: {identifier}/req/delete/entity
-
-
-test-purpose:: To verify that the service implementation supports the deletion of del:[STAplus 1.1 entities] add:[Party Context entities] as defined.
-test-method:: For each del:[STAplus 1.1 entity] add:[Party Context entity]:
-
-part:: Delete an entity instance, and check if the service responds as defined.
+part:: If the array is empty, construct a `PartyLocation` entity with an `environment` value and verify that the implementation does not constrain the code list.
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/delete/party-delete
-target:: {identifier}/conf/delete
+identifier:: {identifier}/conf/core/party-delete
+target:: {identifier}/conf/core
 
-target:: {identifier}/req/party-context/party-delete
+target:: {identifier}/req/operations/party-delete
 
-test-purpose:: add:[To verify that deleting a `PartyLocation`, a `PartyActivity`, or their `Party` removes the dependent entities and associations.]
-test-method:: add:[Create a `Party` with a `PartyLocation` and a `PartyActivity`, each linked to an `Observation`:]
+test-purpose:: To verify that deleting a `PartyLocation`, a `PartyActivity`, or their `Party` removes the dependent entities and associations.
+test-method:: If the implementation does not conform to `{staplus-10}/conf/delete`, the test does not apply. Otherwise, create a `Party` with a `PartyLocation` and a `PartyActivity`, each linked to an `Observation`:
 
-part:: add:[Delete the `PartyLocation` and verify that the `Observation` no longer links to it.]
+part:: Delete the `PartyLocation` and verify that the `Observation` no longer links to it.
 
-part:: add:[Delete the `Party` and verify, in the response to a subsequent request, that the `PartyActivity` no longer exists and that the `Observation` no longer links to it.]
-====
-
-
-del:[STAplus *Authentication* Conformance Class Tests]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/authentication/id`: To verify that the implementation conforms to the Authentication Requirements Class of <<OGC22-022r2>>. Execute the Authentication Conformance Class tests of <<OGC22-022r2>>.]
-
-=== STAplus *Geometry-FG* Conformance Class Tests
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/geometry-fg/media-type
-target:: {identifier}/conf/geometry-fg
-
-target:: {identifier}/req/geometry-fg/media-type
-
-
-test-purpose:: Verify that the implementation accepts Features and Geometries JSON encoding for `PartyLocation`.
-test-method:: Evaluate that the implementation accepts the Geometry-FG media-type.
-
-part:: Construct a `PartyLocation` entity that contains a `position` property whose geometry is encoded as Features and Geometries JSON del:[where the `encodingType` property's value is `application/vnd.ogc.fg+json`] add:[where the `encodingType` property's value is `application/geo+json`] and check that the implementation processes the geometry accordingly.
+part:: Delete the `Party` and verify, in the response to a subsequent request, that the `PartyActivity` no longer exists and that the `Observation` no longer links to it.
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/geometry-fg/processing
-target:: {identifier}/conf/geometry-fg
+identifier:: {identifier}/conf/core/stable-owner
+target:: {identifier}/conf/core
 
-target:: {identifier}/req/geometry-fg/processing
+target:: {identifier}/req/party/stable-owner
 
+test-purpose:: To verify that an Update cannot change the `Party` of a `PartyLocation` or `PartyActivity`.
+test-method:: If the implementation does not conform to `{staplus-10}/conf/update`, the test does not apply. Otherwise, use a `Party` A with a `PartyLocation` and a `PartyActivity`, and a second `Party` B:
 
-test-purpose:: Verify that the Geometry-FG processing requirements of <<OGC22-022r2>> apply to `PartyLocation/position`.
-test-method:: Execute the Geometry-FG Conformance Class tests of <<OGC22-022r2>> using a `PartyLocation` entity and the `position` property.
+part:: Send an HTTP PATCH request that associates the `PartyLocation` with B. Verify that the implementation responds with HTTP 403 and that the `Party` of the `PartyLocation` is still A.
+
+part:: Send an HTTP PUT request that associates the `PartyActivity` with B. Verify that the implementation responds with HTTP 403 and that the `Party` of the `PartyActivity` is still A.
 ====
 
 [conformance_test]
 ====
 [%metadata]
-identifier:: {identifier}/conf/geometry-fg/crs-error
-target:: {identifier}/conf/geometry-fg
+identifier:: {identifier}/conf/core/same-owner
+target:: {identifier}/conf/core
 
-target:: {identifier}/req/geometry-fg/processing
+target:: {identifier}/req/party/same-owner
 
-test-purpose:: add:[To verify that the implementation rejects a `PartyLocation/position` encoded in an unsupported CRS.]
-test-method:: add:[Construct a `PartyLocation` entity whose `position` is encoded as Features and Geometries JSON in a CRS that is not in the advertised list of supported CRS, and verify that the implementation returns an error.]
+test-purpose:: To verify that a `PartyLocation` and a `PartyActivity` can be linked only if they have the same `Party`.
+test-method:: If the implementation does not conform to `{staplus-10}/conf/create`, the test does not apply. Otherwise, use a `Party` A with a `PartyLocation` L and a second `Party` B:
+
+part:: Create a `PartyActivity` associated with B and linked to L, by deep insert. Verify that the implementation responds with HTTP 403 and that no entity is created.
+
+part:: Create a `PartyActivity` associated with A and linked to L. Verify that it is created.
+
+part:: If the implementation conforms to `{staplus-10}/conf/update`, create a `PartyActivity` associated with B without a link, send an HTTP PATCH request that links it to L, and verify that the implementation responds with HTTP 403 and that the link is not created.
 ====
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/geometry-fg/out
-target:: {identifier}/conf/geometry-fg
-
-target:: {identifier}/req/geometry-fg/processing
-
-test-purpose:: add:[To verify that the implementation encodes `PartyLocation/position` in the default-CRS in a response.]
-test-method:: add:[Construct a `PartyLocation` entity whose `position` is encoded as Features and Geometries JSON in a supported CRS other than the default-CRS, read the entity, and verify that the `position` is encoded in the default-CRS.]
-====
-
-
-=== STAplus *Geometry-WKT* Conformance Class Tests
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/geometry-wkt/media-type
-target:: {identifier}/conf/geometry-wkt
-
-target:: {identifier}/req/geometry-wkt/media-type
-
-
-test-purpose:: Verify that the implementation accepts Well-Known Text encoding for `PartyLocation`.
-test-method:: Evaluate that the implementation accepts the Geometry-WKT media-type.
-
-part:: Construct a `PartyLocation` entity that contains a `position` property whose geometry is encoded as Well-Known Text where the `encodingType` property's value is `application/wkt` and check that the implementation processes the geometry accordingly.
-====
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/geometry-wkt/default-crs-only
-target:: {identifier}/conf/geometry-wkt
-
-target:: {identifier}/req/geometry-wkt/default-crs-only
-
-test-purpose:: add:[To verify that the implementation rejects a WKT-encoded `PartyLocation/position` in a CRS other than the default-CRS.]
-test-method:: add:[Construct a `PartyLocation` entity whose `position` is encoded as Well-Known Text in a CRS other than the default-CRS and verify that the implementation responds with HTTP 400 and does not create the entity.]
-====
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/geometry-wkt/processing
-target:: {identifier}/conf/geometry-wkt
-
-target:: {identifier}/req/geometry-wkt/processing
-
-
-test-purpose:: Verify that the Geometry-WKT processing requirements of <<OGC22-022r2>> apply to `PartyLocation/position`.
-test-method:: Execute the Geometry-WKT Conformance Class tests of <<OGC22-022r2>> using a `PartyLocation` entity and the `position` property.
-====
-
-
-=== STAplus *MQTT Subscribe* STA v1.0 Conformance Class Tests
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/mqtt-subscribe-sta-10/definition
-target:: {identifier}/conf/mqtt-subscribe-sta-10
-
-target:: {identifier}/req/mqtt-subscribe-sta-10
-
-
-test-purpose:: To verify that the service implementation supports receiving del:[STAplus 1.1 entity] add:[Party Context entity] updates with MQTT Subscribe as defined in SensorThings API v1.0.
-test-method:: For each del:[STAplus 1.1 entity] add:[Party Context entity]:
-
-part:: Subscribe to the entity set and create, update, and delete an entity instance, and check if the service sends the corresponding MQTT messages as defined.
-====
-
-
-=== STAplus *MQTT Subscribe* STA v1.1 Conformance Class Tests
-
-[conformance_test]
-====
-[%metadata]
-identifier:: {identifier}/conf/mqtt-subscribe-sta-11/definition
-target:: {identifier}/conf/mqtt-subscribe-sta-11
-
-target:: {identifier}/req/mqtt-subscribe-sta-11
-
-
-test-purpose:: To verify that the service implementation supports receiving del:[STAplus 1.1 entity] add:[Party Context entity] updates with MQTT Subscribe as defined in SensorThings API v1.1.
-test-method:: For each del:[STAplus 1.1 entity] add:[Party Context entity]:
-
-part:: Subscribe to the entity set and create, update, and delete an entity instance, and check if the service sends the corresponding MQTT messages as defined.
-====
-
-
-del:[STAplus *Business Logic* Conformance Class Tests]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/business-logic/definition`: To verify that the implementation conforms to the Business Logic Requirements Class of <<OGC22-022r2>>. Execute the Business Logic Conformance Class tests of <<OGC22-022r2>>.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/business-logic/gdpr-note`: To verify that the advertised Business Logic includes the GDPR compliance note of <<OGC22-022r2>>. Execute the Business Logic `gdpr-note` Conformance Class test of <<OGC22-022r2>>.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/business-logic/attribution`: To verify that the advertised Business Logic includes the License attribution note of <<OGC22-022r2>>. Execute the Business Logic `attribution` Conformance Class test of <<OGC22-022r2>>.]
-
-del:[STAplus *GDPR* Conformance Class Tests]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/authentication`: To verify that Read, Create, Update, and Delete of `Location` and `HistoricalLocation` of a `Thing` owned by an individual party, and of `PartyLocation` and `PartyActivity`, require authentication. Authenticate as a user whose `Party/role` is `individual` and who owns a `Thing` that has a `Location`: Issue an unauthenticated HTTP GET request to that `Location` and verify that the service denies access. Issue unauthenticated HTTP POST, PATCH, and DELETE requests to the `Locations` of that `Thing` and verify that the service denies access. For `PartyLocation` and `PartyActivity`: Issue an unauthenticated HTTP GET request to the entity collection and verify that the service denies access. Issue unauthenticated HTTP POST, PATCH, and DELETE requests and verify that the service denies access.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/thing-location`: To verify that `Location` and `HistoricalLocation` of a `Thing` owned by an individual party are restricted to that party. Authenticate as a user whose `Party/role` is `individual` and who owns a `Thing`: Read the `Locations` and `HistoricalLocations` of that `Thing`, and verify that the service returns them. Authenticate as a different user, request those `Locations` and `HistoricalLocations` via the entity URL, a navigationLink, and `$expand`, and verify that the service denies access.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/party`: To verify that access is restricted to the `Party` whose `authId` is identical to the authenticated user identifier, except where Sharing Party Context grants access. Authenticate as a user whose identifier is identical to a `Party/authId`: Verify that Read, Create, Update, and Delete succeed only for `PartyLocation` and `PartyActivity` entities linked to that `Party`. Authenticate as a different user and verify that access to those entities is denied, unless the implementation conforms to Sharing Party Context and a valid `Share` grants Read or Update.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/read`: To verify that Read of `PartyLocation` and `PartyActivity` returns only entities of the authenticated party, except where Sharing Party Context grants access. Authenticate as a user and: Issue HTTP GET requests to the `PartyLocations` and `PartyActivities` collections and verify that every returned entity is linked to the `Party` whose `authId` is identical to the authenticated user identifier, except where the implementation conforms to Sharing Party Context and a valid `Share` grants Read. Issue HTTP GET requests via entity URLs and navigationLinks to `PartyLocation` and `PartyActivity` entities of another party and verify that the service denies access, except where the implementation conforms to Sharing Party Context and a valid `Share` grants Read.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/create`: To verify that Create of `PartyLocation` and `PartyActivity` is restricted to the authenticated party. Authenticate as a user: Create a `PartyLocation` and a `PartyActivity` linked to the `Party` whose `authId` is identical to the authenticated user identifier, and verify that the service accepts the request. Attempt to create a `PartyLocation` or `PartyActivity` linked to a `Party` whose `authId` is not identical to the authenticated user identifier, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/update`: To verify that Update of `PartyLocation` and `PartyActivity` is restricted to the authenticated party. Authenticate as a user: Update a `PartyLocation` and a `PartyActivity` linked to that user's `Party`, and verify that the service accepts the request. Attempt to update a `PartyLocation` or `PartyActivity` linked to another `Party`, and verify that the service denies the request, except where the implementation conforms to Sharing Party Context and a valid `Share` with `permission` equal to `update` grants that access. Attempt to change the `Party` association to another `Party`, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/delete`: To verify that Delete of `PartyLocation` and `PartyActivity` is restricted to the authenticated party. Authenticate as a user: Delete a `PartyLocation` and a `PartyActivity` linked to that user's `Party`, and verify that the service accepts the request. Attempt to delete a `PartyLocation` or `PartyActivity` linked to another `Party`, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/no-leak`: To verify that a `Location` or `HistoricalLocation` of an individual party's `Thing`, or a `PartyLocation` or `PartyActivity`, is not leaked through `$expand`, a navigationLink, or deep insert. Authenticate as a user who is not the `Party` of a `Thing` whose `role` is `individual`: Issue HTTP GET to that `Thing` with `$expand=Locations,HistoricalLocations`, and verify that those location representations are not included. Issue HTTP GET to the `Thing`/`Locations` navigationLink, and verify that the service denies access. Attempt to create a `Location` for that `Thing` by deep insert, and verify that the service denies the request and creates no entity. Authenticate as a user who is not the linked `Party` of a `PartyLocation` and is not a recipient of a valid `Share` for that entity: Issue HTTP GET to an `Observation` that links to that `PartyLocation` with `$expand=PartyLocation`, and verify that the `PartyLocation` representation is not included. Issue HTTP GET to the `Observation`/`PartyLocation` navigationLink, and verify that the service denies access. Attempt to create an `Observation` by deep insert of a `PartyLocation` linked to another `Party`, and verify that the service denies the request and creates no entity.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/cascade`: To verify that delete of a `Location` of an individual party's `Thing`, or of a `PartyLocation` or `PartyActivity`, cascades as specified. If the implementation supports MQTT: Authenticate as the owning party, delete a `Location` of that party's `Thing`, and verify that an MQTT retained message for that entity is not delivered to a subsequent subscriber. Authenticate as the linked `Party`: Create a `PartyLocation` linked to an `Observation`. If Sharing Party Context is implemented, create a `Share` that targets that `PartyLocation`. Delete the `PartyLocation` and verify that the `Share` is deleted, that the `Observation` no longer links to the `PartyLocation`, and that an MQTT retained message for that entity is not delivered to a subsequent subscriber.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/mqtt`: To verify that MQTT uses the same authorization as HTTP when MQTT is supported. If the implementation supports MQTT Subscribe: Authenticate as the owning party of a `Thing` whose `Party/role` is `individual` and subscribe to the `Location` of that `Thing`, then update that entity, and verify that the owner receives the MQTT message. Attempt to subscribe without authentication, and as a different party, and verify that the service denies the subscription. If the implementation supports MQTT Create, attempt to create a `Location` for another party's `Thing` via MQTT, and verify that the service denies the request. If the implementation supports MQTT Subscribe for STAplus 1.1 entities: Authenticate as the linked `Party` and subscribe to a `PartyLocation`, then update that entity, and verify that the owner receives the MQTT message. Attempt to subscribe without authentication, and as a different party who is not a recipient of a valid `Share`, and verify that the service denies the subscription. If the implementation supports MQTT Create, attempt to create a `PartyLocation` for another `Party` via MQTT, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/business-logic`: To verify that the Business Logic does not grant access beyond this Conformance Class. Inspect the implemented Business Logic and the service behaviour: Verify that any additional access restriction is narrower than the GDPR Requirements Class. Verify that the Business Logic does not permit Read, Create, Update, or Delete of a `Location` or `HistoricalLocation` of a `Thing` whose `Party/role` is equal to `individual` for a user whose identifier is not identical to that `Party/authId`. Verify that the Business Logic does not permit Read, Create, Update, or Delete of a `PartyLocation` or `PartyActivity` for a user whose identifier is not identical to the linked `Party/authId`, except where the implementation also conforms to Sharing Party Context and a valid `Share` grants Read or Update. Verify that the Business Logic describes the legal-basis mechanism and states the conditions of `http://www.opengis.net/spec/sensorthings-staplus/1.1/req/gdpr/foi-assertion`.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/retention-time`: To verify that a `PartyLocation` or `PartyActivity` whose `retentionTime` has passed is not returned and is deleted. Authenticate as a user, create a `PartyLocation` whose `retentionTime` is in the past, and verify that a subsequent GET does not return the entity.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/historical-location-retention`: To verify that an expired `HistoricalLocation` of an individual party's `Thing` is deleted, and that a current `Location` is not auto-deleted. Inspect the privacy-notice `retentionPeriod`. If the value is an ISO 8601 duration, use that duration. Otherwise use the duration stated in the Business Logic. Authenticate as a user whose `Party/role` is equal to `individual`. Create a `Thing` of that `Party` with a current `Location`. Create a `HistoricalLocation` of that `Thing` whose `time` is earlier than the current time by more than that duration. Verify that a subsequent GET does not return that `HistoricalLocation`. Verify that a subsequent GET still returns the current `Location` of that `Thing`.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/restriction`: To verify that `restricted` equal to true limits access to the linked `Party` and invalidates shares. Authenticate as the linked `Party`, set `restricted` to true on a `PartyLocation`, and: Verify that the owner can still Read the entity. If Sharing Party Context is implemented, authenticate as a recipient of a `Share` that targeted that entity and verify that Read is denied. Attempt to create a new `Share` for that entity and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/privacy-notice`: To verify that the landing page advertises the privacy-notice object. Inspect the landing page (the root URI): Find the JSON object in the `serverSettings` object with the name `http://www.opengis.net/spec/sensorthings-staplus/1.1/req/gdpr/privacy-notice`. Verify that `privacyPolicy.href`, `controller.name`, `controller.contact`, `retentionPeriod`, and `legalBasis` are present, and that `privacyPolicy.href` identifies an HTML document. Verify that the Business Logic states that `retentionPeriod` and `legalBasis` apply to `Location` and `HistoricalLocation` of an individual party's `Thing`, and to `PartyLocation` and `PartyActivity`.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/legal-basis`: To verify that Create of an individual `Party`, of that party's `Thing` locations, and of `PartyLocation` and `PartyActivity` is refused when no current legal basis exists. Inspect the Business Logic for the legal-basis mechanism. Using that mechanism, authenticate as a user for whom no current legal basis exists, attempt to create a `Party` with `role` equal to `individual`, a `Location` of such a party's `Thing`, a `PartyLocation`, and a `PartyActivity`, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/erasure-set`: To verify that the owner can delete all `Location` and `HistoricalLocation` entities of their `Thing`, and all of their `PartyLocation` and `PartyActivity` entities. Authenticate as a user whose `Party/role` is `individual` and who owns a `Thing` that has at least one `Location`. Issue HTTP DELETE to `Things({id})/Locations` and to `Things({id})/HistoricalLocations`, and verify that those collections are empty for that `Thing` and that the cascade of `http://www.opengis.net/spec/sensorthings-staplus/1.1/req/gdpr/cascade` was applied. Authenticate as a user who owns at least one `PartyLocation` and one `PartyActivity`. Issue HTTP DELETE to `Parties({id})/PartyLocations` and to `Parties({id})/PartyActivities`, and verify that those collections are empty for that `Party` and that the cascade of `http://www.opengis.net/spec/sensorthings-staplus/1.1/req/gdpr/cascade` was applied.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/portability`: To verify that the owner can export their thing graph and party-context graph and that another party cannot. Authenticate as a user: Issue HTTP GET to that user's `Party` with `$expand` of `Things` and with `$expand` of `Locations`, `HistoricalLocations`, `Datastreams`, `MultiDatastreams`, and `Observations` on those `Things`, and with `$expand=PartyLocations,PartyActivities,Shares,ReceivedShares` and with `$expand` of `Observations` on `PartyLocations` and `PartyActivities`, and verify that the response includes those related entities that the user is permitted to Read. Authenticate as a different user, issue the same request to the first user's `Party`, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/party-location-required`: To verify that an `Observation` of an individual party has a `PartyLocation`. Authenticate as a user whose `Party/role` is `individual`: Create a `Datastream` for that `Party` and create an `Observation` with a `PartyLocation`, and verify that the service accepts the request. Attempt to create an `Observation` on that `Datastream` without a `PartyLocation`, and verify that the service denies the request. Attempt to update that `Observation` to remove the `PartyLocation` association, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/foi-public`: To verify that `FeatureOfInterest` is a public resource and is not restricted by `Party`. Create a `FeatureOfInterest`. Authenticate as a different user, or issue an unauthenticated request if the service allows it, and: Issue HTTP GET to that `FeatureOfInterest` via the entity URL, the collection URL, and `$expand`, and verify that the service returns the entity. Verify that Read is not denied on the grounds that the requester's identifier is not identical to a `Party/authId`. Inspect the Business Logic and verify that it states the conditions of `http://www.opengis.net/spec/sensorthings-staplus/1.1/req/gdpr/foi-assertion` as the meaning of Create and Update of `FeatureOfInterest`.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/gdpr/foi-assertion`: To verify that the Business Logic states the `FeatureOfInterest` assertion of this Standard, including that observer position is recorded in `PartyLocation`. Inspect the Business Logic and the service behaviour: Verify that the Business Logic states the conditions of `http://www.opengis.net/spec/sensorthings-staplus/1.1/req/gdpr/foi-assertion` as the meaning of Create and Update of `FeatureOfInterest`. Authenticate as a user whose `Party/role` is `individual`, create a `FeatureOfInterest` whose `feature` contains a geometry, and verify that the stored `feature` retains that geometry.]
-
-del:[STAplus *Sharing Party Context* Conformance Class Tests]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/properties`: To verify that each `Share` entity has the mandatory properties. Inspect the full JSON object of the `Shares` entity set (__i.e.__, without $select) and verify that each entity has the mandatory properties defined in Requirement Class Requirements Class *Share*.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/relations`: To verify that each `Share` entity has the mandatory relations. Inspect the full JSON object of each `Share` (__i.e.__, without using the $select query option): Verify that the `Party` and `Recipients` navigation links are present. Inspect a `Party` entity and verify that the `Shares` and `ReceivedShares` navigation links are present. Inspect a `PartyLocation` entity and a `PartyActivity` entity and verify that the `Shares` navigation links are present.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/target`: To verify that a `Share` has exactly one of `PartyLocation` or `PartyActivity`. Authenticate as a grantor: Create a `Share` with a `PartyLocation` and no `PartyActivity`, and verify that the service accepts the request. Create a `Share` with a `PartyActivity` and no `PartyLocation`, and verify that the service accepts the request. Attempt to create a `Share` with both `PartyLocation` and `PartyActivity`, and verify that the service denies the request. Attempt to create a `Share` with neither `PartyLocation` nor `PartyActivity`, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/authentication`: To verify that access to `Share` and to a shared target requires authentication. Issue unauthenticated HTTP GET requests to the `Shares` collection and to a `PartyLocation` or `PartyActivity` that is the target of a `Share`, and verify that the service denies access.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/valid`: To verify that a `Share` is valid only for a recipient, an unexpired grant, a covered permission, and an unrestricted target. Authenticate as a recipient of a `Share` whose `endTime` is in the past, and verify that Read of the target is denied. Authenticate as a party that is not a recipient, and verify that Read of the target is denied. Authenticate as a recipient of a `Share` whose target has `restricted` equal to true, and verify that Read of the target is denied.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/read-share`: To verify that Read of `Share` is restricted to the grantor and the recipients. Authenticate as the grantor and verify that the `Share` is returned. Authenticate as a recipient and verify that the `Share` is returned. Authenticate as another party and verify that the service denies access.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/create`: To verify that Create of `Share` is restricted to the owner of an unrestricted target, with a non-empty `purpose`. Authenticate as the `Party` of a `PartyLocation` and create a `Share` that targets that `PartyLocation`, and verify that the service accepts the request. Authenticate as a different user and attempt to create a `Share` for that `PartyLocation`, and verify that the service denies the request. Authenticate as the owner and attempt to create a `Share` with an empty `purpose`, and verify that the service denies the request. Authenticate as the owner of a `PartyLocation` whose `restricted` is true and attempt to create a `Share` that targets it, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/update-share`: To verify that Update of `Share` is restricted to the grantor. Authenticate as the grantor and update the `Share`, and verify that the service accepts the request. Authenticate as a recipient and attempt to update the `Share`, and verify that the service denies the request. Authenticate as the grantor and attempt to change the `Party` association to another `Party`, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/delete-share`: To verify that Delete of `Share` is restricted to the grantor. Authenticate as a recipient and attempt to delete the `Share`, and verify that the service denies the request. Authenticate as the grantor and delete the `Share`, and verify that the service accepts the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/read-target`: To verify that a recipient can Read the target of a valid `Share` and cannot delete it. Authenticate as a recipient of a valid `Share` with `permission` equal to `read`: Issue HTTP GET requests to the target `PartyLocation` or `PartyActivity` via the entity URL, the collection URL, and a navigationLink, and verify that the service returns the entity. Attempt to delete the target, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/update-target`: To verify that a recipient can Update the target only when `permission` is `update`, and cannot change the owning `Party`. Authenticate as a recipient of a valid `Share` with `permission` equal to `read` and attempt to update the target, and verify that the service denies the request. Authenticate as a recipient of a valid `Share` with `permission` equal to `update`, update the target, and verify that the service accepts the request. Attempt to change the `Party` association of the target, and verify that the service denies the request.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/no-inheritance`: To verify that access granted by a `Share` does not inherit through related entities. Authenticate as a recipient of a valid `Share` whose target is a `PartyActivity` that is linked to a `PartyLocation` which is not itself the target of a valid `Share` for that recipient. Request the `PartyLocation` through `$expand` or a navigationLink, and verify that the service denies access to that `PartyLocation`.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/mqtt`: To verify that MQTT Subscribe uses the same authorization as HTTP Read when MQTT is supported. If the implementation supports MQTT Subscribe for STAplus 1.1 entities: Authenticate as a recipient of a valid `Share` and subscribe to the target entity, then update the target as the grantor, and verify that the recipient receives the MQTT message. Authenticate as a party that is not a recipient and attempt to subscribe to the target, and verify that the service denies the subscription.]
-
-del:[Abstract test `http://www.opengis.net/spec/sensorthings-staplus/1.1/conf/sharing-party-context/business-logic`: To verify that the Business Logic does not grant access beyond Sharing Party Context and GDPR. Inspect the implemented Business Logic and the service behaviour: Verify that any additional access restriction is narrower than the Sharing Requirements Class. Verify that the Business Logic does not permit Read of a `PartyLocation` or `PartyActivity` for a user who is neither the owning party nor a recipient of a valid `Share`.]
-

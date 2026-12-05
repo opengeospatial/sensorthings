@@ -1,0 +1,280 @@
+[appendix,obligation="informative"]
+[[annex-ride]]
+== Example: Recording the track of a moving sensor
+
+This appendix applies `PartyLocation` and `PartyActivity` to a sensor that moves. It uses the ride of the moving-sensor example in <<OGC26-057>>, Annex D: from Munich Marienplatz to Sendlinger Tor on 7 November 2026, measuring PM2.5. The coordinates, times, and entity identifiers are those of <<OGC26-057>>, so that the reader can compare both applications of the data model side by side.
+
+The ride is shown twice:
+
+* <<ride-bus>>: a bus of the local bus operator carries the sensor. The sensor, the data, and the track belong to an organization.
+* <<ride-bicycle>>: a citizen scientist has mounted the sensor on their bicycle. The track is where a person was. It can be personal data.
+
+Entity identifiers below are illustrations. The activity URIs use `example.org` and are illustrations as well.
+
+=== How the data model is applied
+
+In <<OGC26-057>>, the position of each sample is the `FeatureOfInterest` of that `Observation`, as specified in <<OGC18-088>>. The track is reconstructed by reading the observations of all `Datastream` entities of the `Thing`, ordering them by `phenomenonTime`, and reading each `FeatureOfInterest`. The ride as a whole is a `Campaign` that contains those `Datastream` entities.
+
+This Standard records the same information explicitly:
+
+* Each position of the observer is a `PartyLocation` with its own `time`. The `Observation` taken there links to that `PartyLocation`.
+* The ride is a `PartyActivity`. Each `Observation` taken during the ride links to it, and so does each `PartyLocation`.
+* `PartyLocation` and `PartyActivity` have exactly one `Party`, their owner (see <<observation-relations>>).
+
+The track is therefore read from the `PartyActivity` or from the `Party`, without traversing `Datastream` entities. Because `PartyLocation` and `PartyActivity` are linked to observations and not to a `Datastream`, the track stays whole when the observations are spread over several `Datastream` entities, for example over the per-zone `Datastream` entities of <<OGC26-057>>.
+
+[[tab-ride-comparison]]
+.The ride in <<OGC26-057>> and in this Standard
+[cols="22,39,39",options="header"]
+|===
+|Aspect |<<OGC26-057>>, Annex D |This Standard
+
+|Position of a sample
+|`FeatureOfInterest` of the `Observation`
+|`PartyLocation` of the `Observation`, with `time`, `positionalUncertainty`, and `environment`
+
+|Track
+|All observations of the per-zone `Datastream` entities of `Thing` `2`, ordered by `phenomenonTime`, read through `FeatureOfInterest`
+|`PartyLocations` of the `PartyActivity` or of the `Party`, ordered by `time`
+
+|The ride
+|`Campaign` `ride-01` with the per-zone `Datastream` entities
+|`PartyActivity` with the observations and the `PartyLocation` entities of the ride
+
+|Who was there
+|`Party` of each `Datastream`
+|`Party` of each `PartyLocation` and `PartyActivity` (mandatory)
+
+|Track and observations
+|The track is part of every published `Observation`
+|The track is held in `PartyLocation` entities of the owning `Party`, apart from the observations
+|===
+
+Both applications can be combined. A service that implements <<OGC26-057>> and this Standard posts the observations to the per-zone `Datastream` entities exactly as in <<OGC26-057>>, Annex D, and links each `Observation` to its `PartyLocation` and `PartyActivity` as shown below. The `Campaign` `ride-01` of <<OGC26-057>> can remain the collection of the ride.
+
+The service advertises on the landing page the `encodingType` ValueCodes `application/geo+json` and `application/wkt` and the `environment` EnvCodes `indoor` and `outdoor`, as in <<example-server-settings>>.
+
+[[ride-bus]]
+=== The ride on a bus
+
+The local bus operator runs an air-quality sensor on the roof of a bus. The bus operator is recorded as a `Party` with `role` `institutional` as specified in <<OGC22-022r2>>. It owns the `Thing`, the `Datastream`, and the observer context of the ride.
+
+[source]
+----
+POST /v1.1/Parties
+----
+
+[source,json]
+----
+{
+  "role": "institutional",
+  "displayName": "Local bus operator",
+  "description": "Public transport operator in Munich that runs air-quality sensors on its buses."
+}
+----
+
+The `Party` identifier in this example is `bus-operator`. The `Thing` is the sensor kit on the bus, with identifier `3`, one `Sensor` with identifier `3`, and the PM2.5 `ObservedProperty` `1200` of <<OGC26-057>>. The `Datastream` of the kit has identifier `31` and `"Party": { "@iot.id": "bus-operator" }`.
+
+When the bus leaves Marienplatz, the client creates the `PartyActivity` of the ride. `definition` identifies the kind of activity. `time` is the period of the ride.
+
+[source]
+----
+POST /v1.1/PartyActivities
+----
+
+[source,json]
+----
+{
+  "name": "Bus ride Marienplatz to Sendlinger Tor",
+  "description": "Scheduled bus service on 7 November 2026",
+  "definition": "https://example.org/def/activity/scheduled-bus-service",
+  "time": "2026-11-07T16:08:00Z/2026-11-07T16:16:00Z",
+  "Party": { "@iot.id": "bus-operator" }
+}
+----
+
+The `PartyActivity` identifier in this example is `bus-ride-01`. The client posts the sample at Marienplatz with a deep insert. The new `PartyLocation` belongs to `bus-operator` and is linked to `bus-ride-01`, whose `Party` is also `bus-operator`, as required by <<req-party-same-owner>>. The `FeatureOfInterest` is the sample position, as in <<OGC26-057>>.
+
+[source]
+----
+POST /v1.1/Datastreams(31)/Observations
+----
+
+[source,json]
+----
+{
+  "phenomenonTime": "2026-11-07T16:10:00Z",
+  "resultTime": "2026-11-07T16:10:02Z",
+  "result": 8.6,
+  "FeatureOfInterest": {
+    "name": "Air at the bus",
+    "description": "Outdoor air at the sample position",
+    "encodingType": "application/geo+json",
+    "feature": {
+      "type": "Point",
+      "coordinates": [11.5755, 48.1374]
+    }
+  },
+  "PartyActivity": { "@iot.id": "bus-ride-01" },
+  "PartyLocation": {
+    "position": {
+      "type": "Point",
+      "coordinates": [11.5755, 48.1374]
+    },
+    "encodingType": "application/geo+json",
+    "environment": "outdoor",
+    "positionalUncertainty": 5.0,
+    "time": "2026-11-07T16:10:00Z",
+    "Party": { "@iot.id": "bus-operator" },
+    "PartyActivities": [{ "@iot.id": "bus-ride-01" }]
+  }
+}
+----
+
+The sample at Sendlinger Tor is posted in the same way, with `phenomenonTime` and `PartyLocation/time` `2026-11-07T16:14:00Z` and the point `[11.5675, 48.1333]` in `FeatureOfInterest/feature` and `PartyLocation/position`.
+
+A client reads the track of the ride, or the observations of the ride with the position of each sample:
+
+[source]
+----
+GET /v1.1/PartyActivities('bus-ride-01')/PartyLocations?$orderby=time
+GET /v1.1/PartyActivities('bus-ride-01')/Observations?$expand=PartyLocation&$orderby=phenomenonTime
+----
+
+The implementation assigned the identifiers `bus-loc-01` and `bus-loc-02` to the two `PartyLocation` entities. The first request returns:
+
+[source,json]
+----
+{
+  "value": [
+    {
+      "@iot.id": "bus-loc-01",
+      "position": { "type": "Point", "coordinates": [11.5755, 48.1374] },
+      "encodingType": "application/geo+json",
+      "environment": "outdoor",
+      "positionalUncertainty": 5.0,
+      "time": "2026-11-07T16:10:00Z"
+    },
+    {
+      "@iot.id": "bus-loc-02",
+      "position": { "type": "Point", "coordinates": [11.5675, 48.1333] },
+      "encodingType": "application/geo+json",
+      "environment": "outdoor",
+      "positionalUncertainty": 5.0,
+      "time": "2026-11-07T16:14:00Z"
+    }
+  ]
+}
+----
+
+All tracks of the bus operator, across rides, are `GET /v1.1/Parties('bus-operator')/PartyLocations`. The track describes a vehicle of an organization. Whether these entities are personal data, and who may read them, is decided by the operator of the service.
+
+[[ride-bicycle]]
+=== The ride on a bicycle
+
+Long John Silver, the citizen scientist of <<OGC26-057>>, rides the same route with the sensor kit mounted on the bicycle. The `Party` is `citizen-01` with `role` `individual`, as created in <<OGC26-057>>. The `Thing` is the bicycle kit `2` with `Sensor` `2`. The observations go to `Datastream` `21`, whose `Party` is `citizen-01`. A service that implements <<OGC26-057>> posts the Sendlinger Tor sample to the per-zone `Datastream` `22` instead. Nothing else changes.
+
+When the ride starts, the client creates the `PartyActivity` of the ride, owned by `citizen-01`:
+
+[source]
+----
+POST /v1.1/PartyActivities
+----
+
+[source,json]
+----
+{
+  "name": "Bicycle ride Marienplatz to Sendlinger Tor",
+  "description": "PM2.5 samples collected by bicycle on 7 November 2026",
+  "definition": "https://example.org/def/activity/cycling",
+  "time": "2026-11-07T16:08:00Z/2026-11-07T16:16:00Z",
+  "Party": { "@iot.id": "citizen-01" }
+}
+----
+
+The `PartyActivity` identifier in this example is `bike-ride-01`. The client posts the sample at Marienplatz. The precise position of Long John Silver is the `PartyLocation`. The `FeatureOfInterest` is the observed air in the area of the sample and does not repeat that precise position. In this example the client rounds the coordinates to three decimal places, about 100 metres.
+
+[source]
+----
+POST /v1.1/Datastreams(21)/Observations
+----
+
+[source,json]
+----
+{
+  "phenomenonTime": "2026-11-07T16:10:00Z",
+  "resultTime": "2026-11-07T16:10:02Z",
+  "result": 8.6,
+  "FeatureOfInterest": {
+    "name": "Air near Marienplatz",
+    "description": "Outdoor air in the area of the sample",
+    "encodingType": "application/geo+json",
+    "feature": {
+      "type": "Point",
+      "coordinates": [11.576, 48.137]
+    }
+  },
+  "PartyActivity": { "@iot.id": "bike-ride-01" },
+  "PartyLocation": {
+    "position": {
+      "type": "Point",
+      "coordinates": [11.5755, 48.1374]
+    },
+    "encodingType": "application/geo+json",
+    "environment": "outdoor",
+    "positionalUncertainty": 5.0,
+    "time": "2026-11-07T16:10:00Z",
+    "Party": { "@iot.id": "citizen-01" },
+    "PartyActivities": [{ "@iot.id": "bike-ride-01" }]
+  }
+}
+----
+
+The sample at Sendlinger Tor follows at `2026-11-07T16:14:00Z`, with `PartyLocation/position` `[11.5675, 48.1333]` and `FeatureOfInterest/feature` `[11.568, 48.133]`.
+
+The `PartyLocation` entities of `citizen-01` record where Long John Silver was and when. Together with `bike-ride-01` they show what Long John Silver was doing. That information can identify a person and can be personal data. This Standard does not specify how such data is protected. The operator of the service implements the business logic required by applicable law, for example the <<GDPR>>. The data model supports that business logic in three ways:
+
+* The track is held in `PartyLocation` entities, apart from the observations. The operator can restrict who reads the track without restricting who reads the PM2.5 observations.
+* Every `PartyLocation` and `PartyActivity` has the owner `citizen-01`. An Update cannot move the track to another `Party` (<<req-party-stable-owner>>), and the ride cannot be linked to a position of another `Party` (<<req-party-same-owner>>). Both are rejected with HTTP 403.
+* When `citizen-01` is deleted, the implementation deletes the `PartyLocation` and `PartyActivity` entities of `citizen-01` and removes their links from the observations (<<req-operations-party-delete>>). The PM2.5 observations remain without the track.
+
+If the service conforms to the Authentication Conformance Class of <<OGC22-022r2>>, Long John Silver reads their own track with `me()`:
+
+[source]
+----
+GET /v1.1/PartyLocations?$filter=Party/authId eq me()&$orderby=time
+GET /v1.1/PartyActivities?$filter=Party/authId eq me()&$expand=PartyLocations
+----
+
+Which other users may read `PartyLocations` of `citizen-01`, and on which legal basis, is part of the operator's business logic. It is outside the scope of this Standard.
+
+=== Comparison of the two rides
+
+[[tab-ride-variants]]
+.The bus ride and the bicycle ride
+[cols="22,39,39",options="header"]
+|===
+|Aspect |Bus |Bicycle
+
+|Owner of `Thing`, `Datastream`, `PartyLocation`, and `PartyActivity`
+|`bus-operator`, `role` `institutional`
+|`citizen-01`, `role` `individual`
+
+|`PartyActivity/definition`
+|`https://example.org/def/activity/scheduled-bus-service`
+|`https://example.org/def/activity/cycling`
+
+|`PartyLocation/position`
+|Precise sample position
+|Precise sample position
+
+|`FeatureOfInterest/feature`
+|Precise sample position, as in <<OGC26-057>>
+|Area of the sample, without the precise position
+
+|Track can be personal data
+|Decided by the operator; here the track describes a vehicle of an organization
+|Yes, it describes where a person was. The operator's business logic protects it as required by applicable law
+|===
+
+The entity types, relations, and requests are the same in both rides. Only the owner, the activity, and the `FeatureOfInterest` chosen by the client differ. The legal treatment of the track is determined by the operator, not by this Standard.

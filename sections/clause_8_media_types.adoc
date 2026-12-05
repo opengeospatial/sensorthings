@@ -1,12 +1,11 @@
 [[media-types]]
-== Media Types for FeatureOfInterest, Location and PartyLocation Encoding
+== Media Types for PartyLocation Encoding
 
-This Standard offers support for different structuring of the `FeatureOfInterest`, `Location`, and `PartyLocation` entities. To indicate the support for a particular structure, an implementation can use one of the following media-types:
+This Standard offers support for different structuring of the `position` property of the `PartyLocation` entity. To indicate the support for a particular structure, an implementation can use one of the following media-types:
 
-* `application/geo+json`  del:[`application/vnd.ogc.fg+json`]
+* `application/geo+json`
 * `application/wkt` footnote:[Pending approval by IANA.]
 
 The implementation advertises the media types it accepts as `encodingType` ValueCodes as specified in <<encoding-type>>.
 
-
-add:[As specified in <<OGC22-022r2>>, the value `application/geo+json` indicates a geometry encoded according to <<GeoJSON>> or according to <<OGC21-045r1>>.]
+The value `application/geo+json` indicates a geometry encoded according to <<GeoJSON>>.
