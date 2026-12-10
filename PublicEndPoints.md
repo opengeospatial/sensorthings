@@ -8,8 +8,7 @@ If you maintain a SensorThings service and would like to add it to the list, let
 
 | Owner | access | version | Endpoint URL |
 | --- | --- | --- | --- |
-| Fraunhofer IOSB | CRUD | 1.1 | https://ogc-demo.k8s.ilt-dmz.iosb.fraunhofer.de/v1.1/ |
-| SensorUp | CRUD | 1.0 | http://scratchpad.sensorup.com/OGCSensorThings/v1.0 |
+| Fraunhofer IOSB | CRUD | 2.0 | https://ogc-demo.kcc1.ilt-dmz.iosb.fraunhofer.de/FROST-stav2core/v2.0 |
 
 
 ## Air
@@ -39,6 +38,7 @@ If you maintain a SensorThings service and would like to add it to the list, let
 | France | BRGM | Surface water quality | [info](https://www.sandre.eaufrance.fr/) | https://sensorthings-wq.brgm-rec.fr/FROST-Server/v1.0 |
 | France | BRGM | Surface water quantity | [info](https://www.sandre.eaufrance.fr/) | https://sta4hydrometry.brgm-rec.fr/FROST-Server/v1.1/ |
 | France | BRGM | Ground water quantity | [info](https://www.sandre.eaufrance.fr/) | https://sensorthings.brgm-rec.fr/SensorThingsGroundWater/v1.1/ |
+| Germany | Fraunhofer IOSB | Water levels | Imported from https://pegelonline.wsv.de | https://ogc-demo.kcc1.ilt-dmz.iosb.fraunhofer.de/FROST-Pegel/v2.0 |
 | Germany | TLUBN | Ground water quantity | [info](https://kshww2.thueringen.de/data/) | https://kshww2.thueringen.de/FROST-Server/v1.1/ |
 | USA | USGS | Surface, Atmospheric, and Groundwater data | [info](https://waterdata.usgs.gov/blog/api_catalog/) | https://labs.waterdata.usgs.gov/sta/v1.1/ |
 | USA | New Mexico Bureau of Geology and Mineral Resources | Groundwater quantity and quality | [info](https://catalog.newmexicowaterdata.org/dataset/collaborative-groundwater-monitoring-network) | https://st2.newmexicowaterdata.org/FROST-Server/v1.1 |
