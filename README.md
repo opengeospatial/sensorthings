@@ -36,15 +36,13 @@ If you want to see the standard in action, check out our [list of public end poi
 ## How to Cite OGC SensorThings API
 * Version 1.0: Liang, Steve H.L., Chih-Yuan Huang, and Tania Khalafbeigi. "OGC SensorThings API Part I:Sensing" OGC® Implementation Standard (2016)
 * Version 1.1: Liang, Steve H.L., Tania Khalafbeigi and Hylke van der Schaaf. "OGC SensorThings API Part 1: Sensing Version 1.1" OGC® Implementation Standard (2021)
+* Version 2.0: van der Schaaf, Hylke. "OGC SensorThings API 2.0" OGC® Implementation Standard (2026)
 
 ## About
 * Editor: Dr. [Steve Liang](http://www.sensorup.com)
 * Co-editors: [Tania Khalafbeigi](http://www.sensorup.com), Dr. [Chih-Yuan Huang](http://www1.csrsr.ncu.edu.tw/Ver13_J30/index.php/about-us/personal/faculty)
 
 ## Contributions
-
-## OGC Blog Posts
-* [Amazon IoT and the candidate OGC SensorThings API Standard - http://www.opengeospatial.org/blog/2315](http://www.opengeospatial.org/blog/2315) by Steve Liang
 
 ## Compliance
 No standard is complete without compliance test. The SensorThings test suite is available on the [OGC Compliance and Interoperability Testing and Evaluation(CITE) website](http://cite.opengeospatial.org/teamengine/about/sta10/1.0/site/).  You can test your service against SensorThings API [after registering on CITE website](http://cite.opengeospatial.org/te2/register.jsp).
@@ -74,6 +72,6 @@ code for the standards document they contain. In particular, there are:
  - :white_check_mark: 18-056: OGC SensorThings API Tasking Core Discussion Paper (published)
  - :white_check_mark: 18-088: SensorThings API Part 1: Sensing 1.1 (published)
  - :white_check_mark: 22-022: SensorThings API Extension: STAplus 1.0 (published)
- - :construction: 23-019: OGC SensorThings API 2.0 (published)
- - :construction: 24-032: SensorThings API Extension: WebSub Asynchronous Messaging Standard (published)
+ - :white_check_mark: 23-019: OGC SensorThings API 2.0 (published)
+ - :white_check_mark: 24-032: SensorThings API Extension: WebSub Asynchronous Messaging Standard (published)
  - :construction: 24-046: SensorThings API 2.0 Extensions (in development)
