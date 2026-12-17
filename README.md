@@ -38,9 +38,6 @@ If you want to see the standard in action, check out our [list of public end poi
 * Version 1.1: Liang, Steve H.L., Tania Khalafbeigi and Hylke van der Schaaf. "OGC SensorThings API Part 1: Sensing Version 1.1" OGC® Implementation Standard (2021)
 * Version 2.0: van der Schaaf, Hylke. "OGC SensorThings API 2.0" OGC® Implementation Standard (2026)
 
-## About
-* Editor: Dr. [Steve Liang](http://www.sensorup.com)
-* Co-editors: [Tania Khalafbeigi](http://www.sensorup.com), Dr. [Chih-Yuan Huang](http://www1.csrsr.ncu.edu.tw/Ver13_J30/index.php/about-us/personal/faculty)
 
 ## Contributions
 
